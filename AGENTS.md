@@ -1,0 +1,23 @@
+# Règles permanentes LeadPilot AI
+
+- LeadPilot AI est une application Next.js pour la prospection locale au Bénin.
+- Interface 100% en français. Montants en FCFA formatés avec des espaces.
+- N'utilise aucune donnée simulée, aucun lead fictif, aucun chiffre inventé.
+- Toutes les données métier proviennent de Supabase ou d'une API réelle configurée.
+- Si une clé manque, affiche une erreur française claire dans l'interface.
+- Ne lis, ne copie, ne modifie et ne montre jamais une clé secrète dans le frontend.
+- Aucun envoi automatique en masse. Toute communication est préparée puis validée par l'utilisateur.
+- Ne fais aucun scraping Facebook, Instagram, WhatsApp ou Google Maps.
+- Google Places sert uniquement à la détection autorisée. OpenStreetMap est le secours.
+- Garde tous les inputs sous Zod côté serveur.
+- Dérive les prix, statuts, budgets et scores côté serveur; ne fais pas confiance au navigateur.
+- Utilise Supabase Auth, RLS sur toutes les tables métier et `auth.uid()` comme source d'identité.
+- Les buckets privés utilisent des URLs signées temporaires.
+- Les jetons publics ont au moins 48 caractères aléatoires, une expiration et un statut révocable.
+- Vérifie toute signature de webhook avant traitement.
+- FedaPay est la seule source permettant de passer un paiement à payé.
+- Toute connexion, détection, contrat, validation, paiement et livraison est auditable.
+- Utilise des limites de débit pour les routes coûteuses, publiques et d'authentification.
+- Applique CSP, X-Frame-Options, Referrer-Policy et HSTS.
+- Le code doit rester complet, typé, compilable et sans données fictives.
+- Chaque étape se termine par un build réussi et un test navigateur explicite.
