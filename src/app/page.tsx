@@ -1,5 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, Check, Radar, ShieldCheck, Zap } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "LeadPilot AI — La prospection locale, en toute clarté",
+  description:
+    "Préparez votre prospection locale au Bénin avec LeadPilot AI. Les données et les outils s’affichent uniquement après leur configuration.",
+};
 
 export default function LandingPage() {
   return (
@@ -42,7 +49,7 @@ export default function LandingPage() {
           </p>
           <div className="landing-hero-actions">
             <Link className="landing-primary landing-primary-large" href="/register">
-              Commencer gratuitement
+              Créer mon espace
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <Link className="landing-secondary" href="/login">Voir mon espace</Link>
@@ -72,7 +79,7 @@ export default function LandingPage() {
                   <span>VOTRE BRIEFING</span>
                   <strong>Bonjour, bienvenue.</strong>
                 </div>
-                <span className="preview-chip">Donnees réelles</span>
+                <span className="preview-chip">Données réelles</span>
               </div>
               <div className="preview-metrics">
                 <div><span>Prospects</span><strong>—</strong></div>
@@ -80,11 +87,7 @@ export default function LandingPage() {
                 <div><span>Validés</span><strong>—</strong></div>
               </div>
               <div className="preview-chart">
-                <div className="preview-chart-bars">
-                  {[34, 48, 42, 68, 57, 78, 64, 86].map((height, index) => (
-                    <i key={index} style={{ height: `${height}%` }} />
-                  ))}
-                </div>
+                <span>Aucune activité à afficher pour le moment</span>
               </div>
             </div>
           </div>
@@ -124,26 +127,16 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-section landing-pricing" id="tarifs">
-        <p className="landing-section-kicker">TARIFS SIMPLES</p>
-        <h2>Commencez petit. <span>Grandissez à votre rythme.</span></h2>
+        <p className="landing-section-kicker">TARIFICATION</p>
+        <h2>Des tarifs clairs, <span>sans prix inventé.</span></h2>
         <div className="landing-pricing-grid">
-          <article>
-            <p>Essentiel</p>
-            <strong>0 FCFA</strong>
-            <span>Découverte gratuite</span>
-            <ul>
-              <li><Check size={14} /> Tableau de bord</li>
-              <li><Check size={14} /> Prospects réels</li>
-            </ul>
-          </article>
           <article className="landing-price-featured">
-            <p>Professionnel</p>
-            <strong>Sur demande</strong>
-            <span>Adapté à votre activité</span>
+            <p>Offres LeadPilot</p>
+            <strong>Tarifs à confirmer</strong>
+            <span>Les prix seront affichés après leur configuration.</span>
             <ul>
-              <li><Check size={14} /> Détection avancée</li>
-              <li><Check size={14} /> Contrats et paiements</li>
-              <li><Check size={14} /> AI Studio</li>
+              <li><Check size={14} /> Aucun montant estimé présenté comme un tarif</li>
+              <li><Check size={14} /> Les coûts des fournisseurs seront précisés</li>
             </ul>
           </article>
         </div>
