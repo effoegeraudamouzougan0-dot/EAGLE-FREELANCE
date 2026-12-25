@@ -116,7 +116,9 @@ npm run start
 | `SASPAY_API_KEY` | Clé `sk_test_...` pour les essais, puis `sk_live_...` après validation |
 
 Ne préfixez jamais `SUPABASE_SERVICE_ROLE_KEY` ou `SASPAY_API_KEY` par
-`NEXT_PUBLIC_`. Ne les ajoutez jamais à Git. La migration
+`NEXT_PUBLIC_`. Ne les ajoutez jamais à Git. `netlify.toml` exclut uniquement
+les deux variables Supabase publiques de l'analyse de secrets, car Next.js les
+intègre volontairement à son bundle. Les clés privées restent analysées. La migration
 `supabase/migrations/202612250001_saspay_support.sql` doit être appliquée dans
 Supabase avant de tester un paiement.
 
