@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   BarChart3,
   BriefcaseBusiness,
-  ChevronDown,
-  Command,
   FileText,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageCircle,
   Settings2,
@@ -33,13 +32,87 @@ const workspaceNavigation = [
   { label: "Paramètres", href: "/settings", icon: Settings2 },
 ];
 
+type AccountState = {
+  name: string;
+  email: string;
+  workspace: string;
+  authenticated: boolean;
+};
+
 export function Sidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [account, setAccount] = useState<AccountState>({
+    name: "Vérification du compte…",
+    email: "Connexion en cours",
+    workspace: "LeadPilot AI",
+    authenticated: false,
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadAccount() {
+      try {
+        const { createClient } = await import("@/lib/supabase/client");
+        const {
+          data: { user },
+          error,
+        } = await createClient().auth.getUser();
+
+        if (error) throw error;
+        if (!isMounted) return;
+
+        if (!user) {
+          setAccount({
+            name: "Session non ouverte",
+            email: "Connectez-vous pour continuer",
+            workspace: "Connexion requise",
+            authenticated: false,
+          });
+          return;
+        }
+
+        const metadataName = user.user_metadata.full_name;
+        const name =
+          typeof metadataName === "string" && metadataName.trim()
+            ? metadataName.trim()
+            : user.email ?? "Compte LeadPilot";
+
+        setAccount({
+          name,
+          email: user.email ?? "Compte connecté",
+          workspace: name,
+          authenticated: true,
+        });
+      } catch {
+        if (!isMounted) return;
+        setAccount({
+          name: "Session indisponible",
+          email: "Vérifiez votre connexion",
+          workspace: "Connexion Supabase à vérifier",
+          authenticated: false,
+        });
+      }
+    }
+
+    void loadAccount();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   function closeMenu() {
     setIsOpen(false);
   }
+
+  const initials = account.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   function isActive(href: string) {
     return href === "/dashboard"
@@ -92,22 +165,13 @@ export function Sidebar() {
             </span>
           </Link>
 
-          <button className="workspace-switcher" type="button" disabled>
-            <span className="workspace-avatar">L</span>
+          <div className="workspace-switcher">
+            <span className="workspace-avatar">{initials || "LP"}</span>
             <span className="workspace-label">
-              <span className="workspace-title">Mon espace</span>
-              <span className="workspace-subtitle">Cotonou, Bénin</span>
+              <span className="workspace-title">{account.workspace}</span>
+              <span className="workspace-subtitle">Espace de travail</span>
             </span>
-            <ChevronDown size={15} aria-hidden="true" />
-          </button>
-
-          <button className="sidebar-search" type="button" disabled>
-            <span className="search-icon">
-              <Command size={14} aria-hidden="true" />
-            </span>
-            <span>Recherche</span>
-            <kbd>⌘ K</kbd>
-          </button>
+          </div>
         </div>
 
         <nav aria-label="Navigation principale" className="sidebar-navigation">
@@ -123,11 +187,6 @@ export function Sidebar() {
               >
                 <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>{label}</span>
-                {href === "/prospects" && (
-                  <span className="navigation-soon" aria-label="Les données seront affichées ici">
-                    —
-                  </span>
-                )}
               </Link>
             ))}
           </div>
@@ -154,27 +213,42 @@ export function Sidebar() {
             <div className="setup-card-icon">
               <Sparkles size={17} aria-hidden="true" />
             </div>
-            <p className="setup-card-title">Tout commence ici</p>
-            <p className="setup-card-description">
-              Connectez votre espace Supabase pour afficher vos données réelles.
+            <p className="setup-card-title">
+              {account.authenticated ? "Votre espace est connecté" : "Connexion à vérifier"}
             </p>
-            <Link className="setup-card-link" href="/login" onClick={closeMenu}>
-              Configurer mon accès
+            <p className="setup-card-description">
+              {account.authenticated
+                ? "Consultez vos paramètres et vos intégrations."
+                : "Connectez-vous pour accéder à vos données Supabase."}
+            </p>
+            <Link
+              className="setup-card-link"
+              href={account.authenticated ? "/settings" : "/login"}
+              onClick={closeMenu}
+            >
+              {account.authenticated ? "Ouvrir les paramètres" : "Se connecter"}
               <span aria-hidden="true">↗</span>
             </Link>
           </div>
 
           <div className="sidebar-profile">
             <span className="profile-monogram" aria-hidden="true">
-              LP
+              {initials || "LP"}
             </span>
             <span className="profile-copy">
-              <span className="profile-name">Votre compte</span>
-              <span className="profile-description">Non connecté</span>
+              <span className="profile-name">{account.name}</span>
+              <span className="profile-description">{account.email}</span>
             </span>
-            <span className="profile-more" aria-hidden="true">
-              ···
-            </span>
+            {account.authenticated && (
+              <Link
+                aria-label="Se déconnecter"
+                className="profile-logout"
+                href="/logout"
+                onClick={closeMenu}
+              >
+                <LogOut size={15} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </div>
       </aside>

@@ -12,7 +12,7 @@ export default function DeliveryPage({
         <h1>Livraison sécurisée</h1>
         <p>
           Le téléchargement sera proposé uniquement après paiement intégral
-          vérifié par le webhook sécurisé FedaPay.
+          vérifié auprès de SasPay.
         </p>
         <p>Référence : {params.delivery_token.slice(0, 8)}••••</p>
         <Link className="section-empty-link" href="/login">Accéder à LeadPilot</Link>

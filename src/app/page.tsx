@@ -120,7 +120,7 @@ export default function LandingPage() {
           <article>
             <span className="landing-feature-icon"><ShieldCheck size={20} /></span>
             <h3>Contrats et paiements vérifiés</h3>
-            <p>Suivez la validation client puis l’acompte via FedaPay, sans passer à côté du vrai statut.</p>
+            <p>Suivez la validation client puis l’acompte via SasPay, sans passer à côté du vrai statut.</p>
             <span className="landing-feature-number">03</span>
           </article>
         </div>

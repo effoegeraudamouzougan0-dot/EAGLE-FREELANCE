@@ -11,6 +11,8 @@ const publicRoutes = [
   "/livraison",
   "/politique-de-confidentialite",
   "/conditions-d-utilisation",
+  "/api/saspay",
+  "/api/contracts",
 ];
 
 function isPublicRoute(pathname: string) {

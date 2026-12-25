@@ -12,7 +12,7 @@ LeadPilot AI prépare des opportunités commerciales locales pour les freelances
 
 ```bash
 npm install
-cp .env.example .env.local
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
@@ -25,6 +25,28 @@ Le projet actif est **EAGLE FREELANCE**. Sa migration est disponible dans
 
 Les variables publiques sont déjà renseignées dans `.env.local`.
 Ne placez aucun secret avec le préfixe `NEXT_PUBLIC_`.
+
+## Paiements SasPay
+
+1. Copiez `.env.example` vers `.env.local` si ce fichier n'existe pas déjà.
+2. Dans `.env.local`, configurez `SASPAY_API_KEY` avec une clé `sk_test_...`
+   pour les essais. La clé reste côté serveur et n'est jamais affichée.
+3. Configurez `SUPABASE_SERVICE_ROLE_KEY` côté serveur uniquement : elle sert
+   aux pages publiques à retrouver le contrat par son jeton sécurisé. Ne la
+   préfixez jamais par `NEXT_PUBLIC_`.
+4. Configurez `APP_URL=http://localhost:3000` en local. En production, utilisez
+   l'URL HTTPS de votre site.
+5. Appliquez la migration
+   `supabase/migrations/202612250001_saspay_support.sql` dans le SQL Editor
+   Supabase avant de tester les paiements.
+
+Le client accepte d'abord le contrat envoyé, puis peut ouvrir la page de
+paiement SasPay. L'application vérifie ensuite l'état de la session et la
+transaction auprès de SasPay ; une redirection seule ne confirme jamais un
+paiement. Seul un acompte vérifié comme réussi est marqué payé. Les clés SasPay
+et la clé service-role doivent aussi être configurées dans les variables
+d'environnement serveur de Vercel. Les clés `sk_live_...` ne doivent être
+utilisées qu'après validation des paiements de test.
 
 ## Configuration Auth
 
@@ -64,10 +86,12 @@ npm run start
 
 ## Déploiement Vercel
 
-1. Importez ce dépôt privé GitHub depuis https://vercel.com/new.
+1. Importez le dépôt GitHub depuis https://vercel.com/new.
 2. Ajoutez les variables publiques Supabase dans les paramètres du projet.
 3. Ajoutez les clés secrètes uniquement dans les variables serveur Vercel.
-4. Configurez `NEXT_PUBLIC_APP_URL` avec votre domaine HTTPS.
-5. Configurez le cron dans `vercel.json`.
+4. Configurez `NEXT_PUBLIC_APP_URL` et `APP_URL` avec votre domaine HTTPS.
+5. Ajoutez `SUPABASE_SERVICE_ROLE_KEY` et `SASPAY_API_KEY` uniquement comme
+   variables serveur protégées.
+6. Configurez le cron dans `vercel.json`.
 
 Les données affichées proviennent uniquement de Supabase. Aucun lead fictif n'est inclus.
