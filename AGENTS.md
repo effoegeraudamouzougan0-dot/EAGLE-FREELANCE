@@ -15,7 +15,8 @@
 - Les buckets privés utilisent des URLs signées temporaires.
 - Les jetons publics ont au moins 48 caractères aléatoires, une expiration et un statut révocable.
 - Vérifie toute signature de webhook avant traitement.
-- FedaPay est la seule source permettant de passer un paiement à payé.
+- SasPay doit confirmer le statut et le montant côté serveur avant de passer un paiement à payé.
+- Le déploiement cible est Netlify; toutes les clés privées restent côté serveur.
 - Toute connexion, détection, contrat, validation, paiement et livraison est auditable.
 - Utilise des limites de débit pour les routes coûteuses, publiques et d'authentification.
 - Applique CSP, X-Frame-Options, Referrer-Policy et HSTS.
