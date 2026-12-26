@@ -9,6 +9,7 @@ import {
   Filter,
   Mail,
   MapPin,
+  MessageCircle,
   Search,
   Sparkles,
   UsersRound,
@@ -187,6 +188,45 @@ export function ProspectsTable({
     } catch {
       setProposalMessage("Copie impossible dans ce navigateur. Sélectionnez le texte manuellement.");
     }
+  }
+
+  async function markContacted(leadId: string) {
+    setProposalMessage("");
+    try {
+      const response = await fetch(`/api/leads/${leadId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "contacted" }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        setProposalMessage(
+          result && typeof result === "object" && "error" in result && typeof result.error === "string"
+            ? result.error
+            : "Le statut du prospect n’a pas pu être modifié.",
+        );
+        return;
+      }
+      setProposalMessage("Prospect marqué comme contacté.");
+      router.refresh();
+    } catch {
+      setProposalMessage("Impossible de joindre Supabase. Le statut n’a pas été modifié.");
+    }
+  }
+
+  function openWhatsApp(phone: string, message: string) {
+    let digits = phone.replace(/\D/g, "");
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    if (digits.startsWith("0")) digits = `229${digits.slice(1)}`;
+    if (!digits) {
+      setProposalMessage("Ce prospect n’a pas de numéro de téléphone exploitable.");
+      return;
+    }
+    window.open(
+      `https://wa.me/${digits}?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   }
 
   return (
@@ -390,6 +430,24 @@ export function ProspectsTable({
               <Mail size={15} />
               {generatingChannel === "email" ? "Génération…" : "Brouillon e-mail"}
             </button>
+            {proposal && selectedLead.phone && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedLead.phone) openWhatsApp(selectedLead.phone, proposal.message);
+                }}
+              >
+                <MessageCircle size={15} /> Ouvrir dans WhatsApp
+              </button>
+            )}
+            {selectedLead.status === "detected" && (
+              <button
+                type="button"
+                onClick={() => void markContacted(selectedLead.id)}
+              >
+                Marquer contacté
+              </button>
+            )}
           </div>
           {proposalMessage && <p className="prospects-action-message" role="status">{proposalMessage}</p>}
           {proposal && (

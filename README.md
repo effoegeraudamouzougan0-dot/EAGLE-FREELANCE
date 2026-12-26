@@ -143,7 +143,13 @@ La détection de prospects et les brouillons de propositions nécessitent une
 session Supabase. Les envois e-mail utilisent Resend uniquement après une action
 manuelle de l’utilisateur ; WhatsApp n’est pas envoyé automatiquement. Le
 gestionnaire permet de créer un brouillon de contrat, puis de l’envoyer au client
-et de suivre son acceptation ainsi que l’acompte via SasPay. SasPay nécessite une
+et de suivre son acceptation, l’acompte puis le solde via SasPay. AI Studio
+permet de produire des contenus écrits stockés dans le bucket privé Supabase ;
+il permet aussi de charger des livrables PDF, documents, feuilles de calcul et
+images dans ce stockage privé (5 Mo maximum). Le lien de livraison ne dévoile le
+fichier qu’après vérification du paiement intégral. L’IA ne génère pas d’images
+ou de fichiers graphiques.
+SasPay nécessite une
 clé marchande et une adresse publique correcte pour les retours de paiement. La
 page Paramètres affiche l’état des clés serveur sans en révéler les valeurs.
 

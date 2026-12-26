@@ -28,6 +28,7 @@ export default async function ContractPage({
 
   let contract;
   let latestPayment;
+  let paidTotal = 0;
   try {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
@@ -41,14 +42,16 @@ export default async function ContractPage({
     if (contract) {
       const { data: payment, error: paymentError } = await supabase
         .from("payments")
-        .select("status")
+        .select("status, amount_xof")
         .eq("contract_id", contract.id)
         .eq("provider", "saspay")
         .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .limit(50);
       if (paymentError) throw paymentError;
-      latestPayment = payment;
+      latestPayment = payment?.[0] ?? null;
+      paidTotal = (payment ?? [])
+        .filter((entry) => entry.status === "paid")
+        .reduce((total, entry) => total + entry.amount_xof, 0);
     }
   } catch {
     return (
@@ -107,6 +110,9 @@ export default async function ContractPage({
           token={token}
           contractStatus={contract.status}
           latestPaymentStatus={latestPayment?.status ?? null}
+          initialPaidTotal={paidTotal}
+          totalAmount={contract.total_fcfa}
+          depositAmount={contract.deposit_fcfa}
           returningFromPayment={searchParams.paiement === "retour"}
           expired={expired}
         />

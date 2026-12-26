@@ -23,6 +23,10 @@ type VerifiedPayment = {
   currency: string;
 };
 
+function paidAmount(payments: Array<{ amount_xof: number }>) {
+  return payments.reduce((total, payment) => total + payment.amount_xof, 0);
+}
+
 function isSameOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
   return !origin || origin === request.nextUrl.origin;
@@ -78,7 +82,7 @@ export async function POST(request: NextRequest) {
     const supabase = createAdminSupabaseClient();
     const { data: contract, error: contractError } = await supabase
       .from("contracts")
-      .select("id, owner_id, lead_id, status, expires_at, deposit_fcfa")
+      .select("id, owner_id, lead_id, status, expires_at, deposit_fcfa, total_fcfa")
       .eq("public_token", parsed.data.token)
       .maybeSingle();
 
@@ -118,22 +122,69 @@ export async function POST(request: NextRequest) {
     }
 
     if (payment.status === "paid") {
+      const { data: paidPayments, error: paidTotalError } = await supabase
+        .from("payments")
+        .select("amount_xof")
+        .eq("contract_id", contract.id)
+        .eq("provider", "saspay")
+        .eq("status", "paid");
+      if (paidTotalError) {
+        return NextResponse.json({ error: "Impossible de calculer le total payé." }, { status: 500 });
+      }
+      const totalPaid = paidAmount(paidPayments ?? []);
+      const nextLeadStatus =
+        totalPaid >= contract.total_fcfa ? "settled" : "deposit_paid";
       const { error: leadError } = await supabase
         .from("leads")
-        .update({ status: "deposit_paid" })
+        .update({ status: nextLeadStatus })
         .eq("id", contract.lead_id)
         .eq("owner_id", contract.owner_id)
-        .in("status", ["validated", "contract_sent"]);
+        .in("status", ["validated", "contract_sent", "deposit_paid", "settled"]);
       if (leadError) {
         return NextResponse.json(
           { error: "Le paiement est confirmé, mais le statut du prospect n’a pas pu être actualisé." },
           { status: 500 },
         );
       }
-      return NextResponse.json({ status: "paid" });
+      return NextResponse.json({
+        status: "paid",
+        paidTotal: totalPaid,
+        remainingAmount: Math.max(contract.total_fcfa - totalPaid, 0),
+      });
     }
     if (payment.status !== "pending") {
       return NextResponse.json({ status: payment.status });
+    }
+    const savedPaymentType =
+      payment.provider_payload &&
+      typeof payment.provider_payload === "object" &&
+      "payment_type" in payment.provider_payload &&
+      payment.provider_payload.payment_type === "balance"
+        ? "balance"
+        : "deposit";
+    const { data: priorPaidPayments, error: priorPaidError } = await supabase
+      .from("payments")
+      .select("amount_xof")
+      .eq("contract_id", contract.id)
+      .eq("provider", "saspay")
+      .eq("status", "paid");
+    if (priorPaidError) {
+      return NextResponse.json({ error: "Impossible de calculer le solde avant vérification." }, { status: 500 });
+    }
+    const priorPaidTotal = paidAmount(priorPaidPayments ?? []);
+    const expectedAmount =
+      savedPaymentType === "deposit"
+        ? priorPaidTotal === 0
+          ? contract.deposit_fcfa
+          : null
+        : priorPaidTotal >= contract.deposit_fcfa
+          ? contract.total_fcfa - priorPaidTotal
+          : null;
+    if (expectedAmount === null || expectedAmount <= 0 || payment.amount_xof !== expectedAmount) {
+      return NextResponse.json(
+        { error: "Le montant de cette session SasPay ne correspond plus au solde du contrat." },
+        { status: 409 },
+      );
     }
 
     const checkout = await saspayRequest<CheckoutStatus>(
@@ -153,12 +204,13 @@ export async function POST(request: NextRequest) {
             ? "failed"
             : "pending";
       if (finalStatus !== "pending") {
-        await supabase
+        const { error: paymentUpdateError } = await supabase
           .from("payments")
           .update({
             status: finalStatus,
             provider_payload: {
               checkout_session_id: payment.provider_transaction_id,
+              payment_type: savedPaymentType,
               checkout_status: checkout.status,
               transaction_status: checkout.transaction_status,
             },
@@ -166,6 +218,12 @@ export async function POST(request: NextRequest) {
           })
           .eq("id", payment.id)
           .eq("status", "pending");
+        if (paymentUpdateError) {
+          return NextResponse.json(
+            { error: "SasPay a terminé la session, mais Supabase n’a pas pu enregistrer son statut." },
+            { status: 500 },
+          );
+        }
       }
       return NextResponse.json({ status: finalStatus });
     }
@@ -184,7 +242,7 @@ export async function POST(request: NextRequest) {
       verified.id !== checkout.transaction_id ||
       verified.currency !== "XOF" ||
       requestedAmount !== payment.amount_xof ||
-      requestedAmount !== contract.deposit_fcfa ||
+      requestedAmount !== expectedAmount ||
       chargedAmount === null ||
       netAmount === null
     ) {
@@ -203,6 +261,7 @@ export async function POST(request: NextRequest) {
         net_amount_xof: netAmount,
         provider_payload: {
           checkout_session_id: payment.provider_transaction_id,
+          payment_type: savedPaymentType,
           transaction_id: verified.id,
           requested_amount: verified.requested_amount,
           debited_amount: verified.debited_amount,
@@ -229,17 +288,29 @@ export async function POST(request: NextRequest) {
         .select("status")
         .eq("id", payment.id)
         .maybeSingle();
+      const { data: completedPayments } = await supabase
+        .from("payments")
+        .select("amount_xof")
+        .eq("contract_id", contract.id)
+        .eq("provider", "saspay")
+        .eq("status", "paid");
+      const completedTotal = paidAmount(completedPayments ?? []);
       return NextResponse.json({
         status: latestPayment?.status === "paid" ? "paid" : "pending",
+        paidTotal: completedTotal,
+        remainingAmount: Math.max(contract.total_fcfa - completedTotal, 0),
       });
     }
 
+    const nextPaidTotal = priorPaidTotal + payment.amount_xof;
+    const nextLeadStatus =
+      nextPaidTotal >= contract.total_fcfa ? "settled" : "deposit_paid";
     const { error: leadError } = await supabase
       .from("leads")
-      .update({ status: "deposit_paid" })
+      .update({ status: nextLeadStatus })
       .eq("id", contract.lead_id)
       .eq("owner_id", contract.owner_id)
-      .in("status", ["validated", "contract_sent"]);
+      .in("status", ["validated", "contract_sent", "deposit_paid", "settled"]);
     const { error: auditError } = await supabase.from("audit_logs").insert({
       owner_id: contract.owner_id,
       action: "payment.saspay.deposit_paid",
@@ -263,6 +334,8 @@ export async function POST(request: NextRequest) {
       status: "paid",
       chargedAmount,
       netAmount,
+      paidTotal: nextPaidTotal,
+      remainingAmount: Math.max(contract.total_fcfa - nextPaidTotal, 0),
     });
   } catch (error) {
     return NextResponse.json({ error: apiErrorMessage(error) }, { status: 503 });

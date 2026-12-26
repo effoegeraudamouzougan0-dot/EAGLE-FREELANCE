@@ -2403,6 +2403,441 @@ p {
   overflow-wrap: anywhere;
 }
 
+.analytics-page {
+  display: grid;
+  gap: 20px;
+  padding: 28px clamp(16px, 3vw, 36px);
+}
+
+.analytics-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.analytics-heading h1 {
+  margin: 0;
+}
+
+.analytics-heading > div > p:last-child {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.analytics-period {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.analytics-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.analytics-metrics article,
+.analytics-card {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(16, 18, 27, 0.78);
+  padding: 16px;
+}
+
+.analytics-metrics article {
+  display: grid;
+  gap: 12px;
+}
+
+.analytics-metrics span,
+.analytics-card > p,
+.analytics-note {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.analytics-metrics strong {
+  color: var(--foreground);
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 14px;
+}
+
+.analytics-card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.analytics-card > p {
+  margin: 7px 0 16px;
+}
+
+.analytics-bars {
+  display: grid;
+  height: 190px;
+  grid-template-columns: repeat(30, minmax(2px, 1fr));
+  align-items: end;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.analytics-bar-column {
+  display: flex;
+  height: 100%;
+  align-items: end;
+  min-width: 0;
+}
+
+.analytics-bar-column span {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #aa8cff, #6550b8);
+}
+
+.analytics-status-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analytics-status-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding: 9px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.analytics-status-list strong {
+  color: var(--foreground);
+}
+
+.analytics-empty {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.analytics-note {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.conversations-page {
+  display: grid;
+  gap: 18px;
+  padding: 28px clamp(16px, 3vw, 36px);
+}
+
+.conversations-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.conversations-heading h1 {
+  margin: 0;
+}
+
+.conversations-heading > div > p:last-child {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.conversation-note-card,
+.conversation-entry {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(16, 18, 27, 0.78);
+  padding: 16px;
+}
+
+.conversation-note-card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.conversation-note-card > p {
+  margin: 7px 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.conversation-log-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(150px, 0.7fr);
+  gap: 12px;
+}
+
+.conversation-log-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.conversation-log-form select,
+.conversation-log-form textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(7, 8, 14, 0.72);
+  padding: 10px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+}
+
+.conversation-log-form select option {
+  background: #10121b;
+  color: #f5f2ff;
+}
+
+.conversation-message-field {
+  grid-column: 1 / -1;
+}
+
+.conversation-log-form button {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(173, 148, 255, 0.28);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #8061de, #6850bc);
+  padding: 10px 13px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.conversation-log-form button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.conversation-timeline {
+  display: grid;
+  gap: 12px;
+}
+
+.conversation-entry {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.conversation-entry-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(173, 148, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(128, 97, 222, 0.13);
+  color: #c6b5ff;
+}
+
+.conversation-entry-content {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.conversation-entry-content > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.conversation-entry-content h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.conversation-entry-content time {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.conversation-entry-content > strong {
+  font-size: 12px;
+}
+
+.conversation-entry-content > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.conversation-entry-content > .prospect-status {
+  width: fit-content;
+}
+
+.studio-page {
+  display: grid;
+  gap: 18px;
+  padding: 28px clamp(16px, 3vw, 36px);
+}
+
+.studio-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.studio-heading h1 {
+  margin: 0;
+}
+
+.studio-heading > div > p:last-child {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.studio-create-card,
+.studio-deliverable-card {
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(16, 18, 27, 0.78);
+  padding: 16px;
+}
+
+.studio-create-card h2,
+.studio-deliverable-card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.studio-create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.studio-create-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.studio-create-form input,
+.studio-create-form select,
+.studio-create-form textarea,
+.studio-deliverable-card textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(7, 8, 14, 0.72);
+  padding: 10px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.studio-create-form select option {
+  background: #10121b;
+  color: #f5f2ff;
+}
+
+.studio-field-wide {
+  grid-column: 1 / -1;
+}
+
+.studio-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.studio-create-form button {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(173, 148, 255, 0.28);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #8061de, #6850bc);
+  padding: 10px 13px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.studio-create-form button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.studio-deliverables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+}
+
+.studio-deliverable-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.public-delivery-content {
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(7, 8, 14, 0.72);
+  padding: 14px;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.public-delivery-download {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  text-decoration: none;
+}
+
 @media (max-width: 640px) {
   .contract-create-form {
     grid-template-columns: 1fr;
@@ -2410,6 +2845,30 @@ p {
 
   .contract-field-wide,
   .contract-deposit-note {
+    grid-column: auto;
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .conversation-log-form {
+    grid-template-columns: 1fr;
+  }
+
+  .conversation-message-field {
+    grid-column: auto;
+  }
+
+  .conversation-entry-content > header {
+    flex-direction: column;
+  }
+
+  .studio-create-form {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-field-wide {
     grid-column: auto;
   }
 }

@@ -6,6 +6,9 @@ type PublicContractActionsProps = {
   token: string;
   contractStatus: string;
   latestPaymentStatus: string | null;
+  initialPaidTotal: number;
+  totalAmount: number;
+  depositAmount: number;
   returningFromPayment: boolean;
   expired: boolean;
 };
@@ -14,17 +17,22 @@ type ApiResult = {
   error?: string;
   status?: string;
   checkoutUrl?: string;
+  paidTotal?: number;
 };
 
 export function PublicContractActions({
   token,
   contractStatus: initialContractStatus,
   latestPaymentStatus,
+  initialPaidTotal,
+  totalAmount,
+  depositAmount,
   returningFromPayment,
   expired,
 }: PublicContractActionsProps) {
   const [contractStatus, setContractStatus] = useState(initialContractStatus);
   const [paymentStatus, setPaymentStatus] = useState(latestPaymentStatus);
+  const [paidTotal, setPaidTotal] = useState(initialPaidTotal);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -45,7 +53,8 @@ export function PublicContractActions({
 
       setPaymentStatus(result.status ?? "pending");
       if (result.status === "paid") {
-        setMessage("Acompte confirmé par SasPay. Votre paiement est bien enregistré.");
+        if (typeof result.paidTotal === "number") setPaidTotal(result.paidTotal);
+        setMessage("Paiement confirmé par SasPay et enregistré.");
       } else if (result.status === "pending" && showPendingMessage) {
         setMessage(
           "Le paiement est toujours en attente chez SasPay. Vous pouvez vérifier de nouveau dans un instant.",
@@ -90,14 +99,14 @@ export function PublicContractActions({
     }
   }
 
-  async function startCheckout() {
+  async function startCheckout(paymentType: "deposit" | "balance") {
     setBusy(true);
     setMessage("");
     try {
       const response = await fetch("/api/saspay/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({ token, paymentType }),
       });
       const result = (await response.json()) as ApiResult;
       if (!response.ok || !result.checkoutUrl) {
@@ -129,18 +138,22 @@ export function PublicContractActions({
         </button>
       )}
 
-      {contractStatus === "validated" && paymentStatus !== "paid" && (
+      {contractStatus === "validated" && paidTotal < totalAmount && (
         <button
           className="settings-save-button"
           disabled={busy}
-          onClick={startCheckout}
+          onClick={() =>
+            void startCheckout(paidTotal < depositAmount ? "deposit" : "balance")
+          }
           type="button"
         >
           {busy
             ? "Préparation du paiement…"
             : paymentStatus === "pending"
               ? "Reprendre le paiement SasPay"
-              : "Payer l’acompte avec SasPay"}
+              : paidTotal < depositAmount
+                ? `Payer l’acompte (${depositAmount.toLocaleString("fr-FR")} FCFA)`
+                : `Régler le solde (${(totalAmount - paidTotal).toLocaleString("fr-FR")} FCFA)`}
         </button>
       )}
 
@@ -155,9 +168,9 @@ export function PublicContractActions({
         </button>
       )}
 
-      {paymentStatus === "paid" && (
+      {paidTotal > 0 && (
         <p className="public-contract-state" role="status">
-          Acompte confirmé par SasPay.
+          Payé : {paidTotal.toLocaleString("fr-FR")} FCFA sur {totalAmount.toLocaleString("fr-FR")} FCFA.
         </p>
       )}
 

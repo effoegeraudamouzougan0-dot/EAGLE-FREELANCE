@@ -1,24 +1,12 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BarChart3,
-  MessageCircle,
   Sparkles,
   UsersRound,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 
 const sections = {
-  analytics: {
-    icon: BarChart3,
-    title: "Analytique",
-    description: "Les indicateurs apparaîtront à partir de vos données enregistrées.",
-  },
-  conversations: {
-    icon: MessageCircle,
-    title: "Conversations",
-    description: "Vos échanges apparaîtront ici lorsque vous les aurez reliés à un prospect.",
-  },
   prospects: {
     icon: UsersRound,
     title: "Prospects",

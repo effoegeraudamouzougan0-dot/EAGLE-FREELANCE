@@ -32,7 +32,9 @@ Le dépôt GitHub connecté à Netlify est
   puis OpenRouter selon la première clé configurée). Chaque brouillon utilise
   une offre/prix configuré par l’utilisateur, est enregistré dans Supabase et
   visible dans « Propositions ».
-- Copie manuelle des brouillons WhatsApp ; aucun message WhatsApp n’est envoyé
+- Copie manuelle des brouillons WhatsApp et ouverture d’une conversation
+  WhatsApp préremplie depuis le numéro public du prospect ; l’utilisateur doit
+  confirmer/enregistrer l’échange manuellement, aucun message n’est envoyé
   automatiquement.
 - Envoi manuel des brouillons e-mail par Resend vers l’adresse saisie. Le statut
   du prospect et la proposition sont mis à jour après l’envoi.
@@ -40,21 +42,32 @@ Le dépôt GitHub connecté à Netlify est
   calcul d’un acompte de 50 %, envoi manuel au client par Resend et lien public
   vers le contrat.
 - Parcours de contrat public : visualisation par jeton, acceptation du client,
-  création et vérification de paiement SasPay, puis mise à jour de l’acompte
-  vérifié dans Supabase.
+  puis paiement public par SasPay : acompte puis solde restant, session de paiement
+  idempotente, vérification côté serveur de la transaction et du montant,
+  totaux cumulés XOF et passage du prospect à « Soldé » après paiement intégral.
+- AI Studio : génération de contenus écrits ou chargement sécurisé de fichiers
+  (PDF, DOCX, XLSX, PNG, JPEG, WebP, TXT) associés à un contrat. Les fichiers
+  résident dans Supabase Storage privé ; le lien de livraison est bloqué jusqu’à
+  vérification du paiement intégral.
+- Analytique de prospects/détections, propositions, contrats et paiements à
+  partir des données Supabase.
+- Historique Conversations pour propositions, contrats, notes, appels et
+  échanges consignés manuellement.
 - État des clés serveur visible dans Paramètres sans jamais exposer leurs
   valeurs.
 - Pages publiques de confidentialité et conditions d’utilisation.
 
 ### Limites à ne pas masquer
 
-- Les sections Conversations, Contrats (gestionnaire), AI Studio et Analytique
-  sont encore des pages d’espace réservé ; ne pas prétendre qu’elles offrent
-  une gestion complète.
+- Les conversations sont consignées manuellement : elles ne sont pas
+  synchronisées en direct avec Gmail ou WhatsApp.
+- L’analytique reflète les données effectivement enregistrées, sans export CSV
+  ni connecteur externe.
 - Le gestionnaire de contrat crée et envoie les contrats, mais ne propose pas
   encore d’édition, de révocation ni de génération PDF. L’acceptation et le
   paiement sont disponibles sur le lien public.
-- La page Livraison est un état d’attente ; elle ne sert pas encore de fichier.
+- AI Studio produit du texte (et non des images ou des créations graphiques) ;
+  les fichiers téléversés arbitraires ne sont pas encore pris en charge.
 - L’heure de détection est enregistrée, mais aucun déclencheur planifié Netlify
   n’est livré.
 - Les variables d’environnement et les réglages SMTP/Supabase des services
@@ -101,8 +114,12 @@ committés, les journaux ou les variables `NEXT_PUBLIC_*`.
 | `POST /api/proposals/[proposal_id]/send` | Envoi e-mail manuel avec Resend | Session, propriété de la proposition |
 | `POST /api/contracts` | Crée un contrat brouillon, génère son jeton public | Session, propriété du prospect |
 | `POST /api/managed-contracts/[contract_id]/send` | Envoie le contrat par Resend et marque le prospect | Session, propriété du contrat |
+| `POST /api/conversations` | Consigne un échange dans l’historique | Session, propriété du prospect |
+| `POST /api/studio/generate` | Génère un contenu, le stocke dans Storage et crée un livrable | Session, propriété du contrat |
+| `POST /api/studio/upload` | Charge un fichier privé de 5 Mo max et crée un livrable | Session, propriété du contrat |
+| `PATCH /api/leads/[lead_id]` | Modifie le statut manuel contacté/ignoré | Session, propriété du prospect |
 | `POST /api/contracts/[public_token]/validate` | Accepte le contrat par le client | Jeton public signé aléatoirement |
-| `POST /api/saspay/checkout` | Crée/reprend une session d’acompte SasPay | Jeton et état du contrat |
+| `POST /api/saspay/checkout` | Crée/reprend une session d’acompte ou de solde SasPay | Jeton, état du contrat, montant dû |
 | `POST /api/saspay/status` | Vérifie la session et la transaction côté serveur | Jeton, SasPay, montant/currency |
 
 Les appels externes utilisent des délais d’attente. Valider les entrées avec
@@ -136,6 +153,9 @@ src/
     prospects/                   Recherche/chargement des prospects
     propositions/                Historique des propositions
     contrats/                    Gestionnaire des contrats
+    conversations/               Historique des échanges consignés
+    analytics/                    Indicateurs Supabase réels
+    studio/                       Création IA et livrables sécurisés
     settings/                    Paramètres et état des intégrations
     login/, register/            Authentification
     auth/callback/                Callback de confirmation/récupération
@@ -151,11 +171,14 @@ src/
     prospects-table.tsx          Tableau, détection et brouillon IA
     proposals-list.tsx           Brouillons, copie et envoi e-mail
     contracts-manager.tsx        Création, envoi et suivi des contrats
+    conversations-view.tsx       Historique et consignation d’échanges
+    studio-workspace.tsx          Génération et suivi des livrables
     settings-form.tsx             Formulaire de configuration utilisateur
     public-contract-actions.tsx  Acceptation et paiement du contrat
   lib/
     supabase/                     Clients navigateur, serveur, admin, middleware
     saspay.ts                     Client serveur SasPay
+    ai.ts                         Client serveur de génération texte IA
 supabase/migrations/              Schéma et évolutions SQL/RLS
 netlify.toml                      Configuration de build/secret scanner
 README.md                         Installation, secrets et déploiement

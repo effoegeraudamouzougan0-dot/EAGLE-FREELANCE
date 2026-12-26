@@ -5,6 +5,7 @@ import { SasPayApiError, saspayRequest } from "@/lib/saspay";
 
 const requestSchema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{48,200}$/),
+  paymentType: z.enum(["deposit", "balance"]).default("deposit"),
 });
 
 type PublicContract = {
@@ -179,6 +180,13 @@ export async function POST(request: NextRequest) {
     }
     if (existingPayment) {
       const savedPayload = existingPayment.provider_payload;
+      const savedPaymentType =
+        savedPayload &&
+        typeof savedPayload === "object" &&
+        "payment_type" in savedPayload &&
+        savedPayload.payment_type === "balance"
+          ? "balance"
+          : "deposit";
       const savedUrl =
         savedPayload &&
         typeof savedPayload === "object" &&
@@ -187,16 +195,64 @@ export async function POST(request: NextRequest) {
           ? savedPayload.checkout_url
           : "";
       if (publicCheckoutUrl(savedUrl)) {
+        if (savedPaymentType !== parsed.data.paymentType) {
+          return NextResponse.json(
+            { error: "Un autre paiement est déjà en cours pour ce contrat." },
+            { status: 409 },
+          );
+        }
         return NextResponse.json({
           success: true,
           checkoutUrl: savedUrl,
           reused: true,
+          paymentType: savedPaymentType,
         });
       }
       return NextResponse.json(
         { error: "Un paiement est déjà en cours. Revenez sur cette page et vérifiez son statut." },
         { status: 409 },
       );
+    }
+
+    const { data: paidPayments, error: paidPaymentsError } = await supabase
+      .from("payments")
+      .select("amount_xof")
+      .eq("contract_id", typedContract.id)
+      .eq("provider", "saspay")
+      .eq("status", "paid");
+    if (paidPaymentsError) {
+      return NextResponse.json(
+        { error: "Impossible de calculer le montant déjà réglé." },
+        { status: 500 },
+      );
+    }
+    const paidTotal = (paidPayments ?? []).reduce(
+      (sum, payment) => sum + payment.amount_xof,
+      0,
+    );
+    let amountToCharge: number;
+    if (parsed.data.paymentType === "deposit") {
+      if (paidTotal > 0) {
+        return NextResponse.json(
+          { error: "L’acompte a déjà été payé. Réglez le solde restant." },
+          { status: 409 },
+        );
+      }
+      amountToCharge = typedContract.deposit_fcfa;
+    } else {
+      if (paidTotal < typedContract.deposit_fcfa) {
+        return NextResponse.json(
+          { error: "Payez d’abord l’acompte avant de régler le solde." },
+          { status: 409 },
+        );
+      }
+      amountToCharge = typedContract.total_fcfa - paidTotal;
+      if (amountToCharge <= 0) {
+        return NextResponse.json(
+          { error: "Ce contrat est déjà intégralement payé." },
+          { status: 409 },
+        );
+      }
     }
 
     const returnUrl = new URL(`/contrat/${encodeURIComponent(parsed.data.token)}`, appUrl);
@@ -207,10 +263,10 @@ export async function POST(request: NextRequest) {
       {
         method: "POST",
         body: JSON.stringify({
-          amount: `${typedContract.deposit_fcfa}.00`,
+          amount: `${amountToCharge}.00`,
           currency: "XOF",
           country: "BJ",
-          description: `Acompte contrat : ${typedContract.title}`,
+          description: `${parsed.data.paymentType === "deposit" ? "Acompte" : "Solde"} contrat : ${typedContract.title}`,
           customer_email: typedContract.client_email,
           customer_name: typedContract.client_name,
           ...(typedContract.client_phone
@@ -219,7 +275,7 @@ export async function POST(request: NextRequest) {
           return_url: returnUrl.toString(),
           metadata: {
             contract_id: typedContract.id,
-            payment_type: "deposit",
+            payment_type: parsed.data.paymentType,
           },
         }),
       },
@@ -237,12 +293,13 @@ export async function POST(request: NextRequest) {
       contract_id: typedContract.id,
       provider: "saspay",
       provider_transaction_id: payload.id,
-      amount_xof: typedContract.deposit_fcfa,
+      amount_xof: amountToCharge,
       currency: "XOF",
       status: "pending",
       provider_payload: {
         checkout_session_id: payload.id,
         checkout_url: payload.checkout_url,
+        payment_type: parsed.data.paymentType,
       },
     });
 
@@ -263,10 +320,24 @@ export async function POST(request: NextRequest) {
           ? racedPayload.checkout_url
           : "";
       if (publicCheckoutUrl(racedUrl)) {
+        const racedPaymentType =
+          racedPayload &&
+          typeof racedPayload === "object" &&
+          "payment_type" in racedPayload &&
+          racedPayload.payment_type === "balance"
+            ? "balance"
+            : "deposit";
+        if (racedPaymentType !== parsed.data.paymentType) {
+          return NextResponse.json(
+            { error: "Un autre paiement est déjà en cours pour ce contrat." },
+            { status: 409 },
+          );
+        }
         return NextResponse.json({
           success: true,
           checkoutUrl: racedUrl,
           reused: true,
+          paymentType: racedPaymentType,
         });
       }
       return NextResponse.json(
@@ -279,6 +350,8 @@ export async function POST(request: NextRequest) {
       success: true,
       checkoutUrl: payload.checkout_url,
       reused: false,
+      paymentType: parsed.data.paymentType,
+      amount: amountToCharge,
     });
   } catch (error) {
     return NextResponse.json(
