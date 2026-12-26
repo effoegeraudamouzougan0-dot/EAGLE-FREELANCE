@@ -205,7 +205,7 @@ export function SettingsForm({
               defaultValue={preferences.detectionHour}
             />
             <span className="settings-hint">
-              Le lancement planifié nécessite aussi la configuration du Cron Vercel.
+              Le lancement automatique nécessite une tâche planifiée configurée séparément sur Netlify.
             </span>
           </label>
         </div>

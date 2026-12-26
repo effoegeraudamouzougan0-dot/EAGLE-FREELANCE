@@ -30,6 +30,18 @@ export async function middleware(request: NextRequest) {
 
   const { response, user } = await updateSession(request);
 
+  if (user && !user.email_confirmed_at && !isPublicRoute(request.nextUrl.pathname)) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    loginUrl.searchParams.set("error", "email_not_confirmed");
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    for (const cookie of response.cookies.getAll()) {
+      redirectResponse.cookies.set(cookie);
+    }
+    return redirectResponse;
+  }
+
   if (!isPublicRoute(request.nextUrl.pathname) && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
@@ -42,7 +54,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (
-    user &&
+    user?.email_confirmed_at &&
     (request.nextUrl.pathname === "/login" ||
       request.nextUrl.pathname === "/register" ||
       request.nextUrl.pathname === "/forgot-password")

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -39,6 +40,13 @@ type Filters = {
   minScore: string;
 };
 
+type GeneratedProposal = {
+  id: string;
+  message: string;
+  price_fcfa: number;
+  deposit_fcfa: number;
+};
+
 const statusLabels: Record<string, string> = {
   detected: "Détecté",
   contacted: "Contacté",
@@ -55,6 +63,20 @@ function formatFcfa(amount: number) {
   return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(amount)} FCFA`;
 }
 
+function isGeneratedProposal(value: unknown): value is GeneratedProposal {
+  if (!value || typeof value !== "object") return false;
+  return (
+    "id" in value &&
+    typeof value.id === "string" &&
+    "message" in value &&
+    typeof value.message === "string" &&
+    "price_fcfa" in value &&
+    typeof value.price_fcfa === "number" &&
+    "deposit_fcfa" in value &&
+    typeof value.deposit_fcfa === "number"
+  );
+}
+
 export function ProspectsTable({
   leads,
   cities,
@@ -68,10 +90,104 @@ export function ProspectsTable({
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [isDetecting, setIsDetecting] = useState(false);
+  const [detectionMessage, setDetectionMessage] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generatingChannel, setGeneratingChannel] = useState<"whatsapp" | "email" | null>(null);
+  const [proposalMessage, setProposalMessage] = useState("");
+  const [proposal, setProposal] = useState<GeneratedProposal | null>(null);
+  const router = useRouter();
   const selectedLead = useMemo(
     () => leads.find((lead) => lead.id === selected) ?? null,
     [leads, selected],
   );
+
+  async function runDetection() {
+    setIsDetecting(true);
+    setDetectionMessage("");
+    try {
+      const response = await fetch("/api/detections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const result: unknown = await response.json();
+      const error =
+        result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error
+          : "La détection n’a pas pu aboutir.";
+      if (!response.ok) {
+        setDetectionMessage(error);
+        return;
+      }
+      const created =
+        result && typeof result === "object" && "created" in result && typeof result.created === "number"
+          ? result.created
+          : 0;
+      const notice =
+        result && typeof result === "object" && "notice" in result && typeof result.notice === "string"
+          ? ` ${result.notice}`
+          : "";
+      setDetectionMessage(
+        created > 0
+          ? `${created} prospect(s) réel(s) ajouté(s).${notice}`
+          : `Aucun nouveau prospect trouvé pour ces critères.${notice}`,
+      );
+      if (created > 0) router.refresh();
+    } catch {
+      setDetectionMessage("Impossible de joindre le service de détection. Réessayez.");
+    } finally {
+      setIsDetecting(false);
+    }
+  }
+
+  async function generateProposal(leadId: string, channel: "whatsapp" | "email") {
+    setIsGenerating(true);
+    setGeneratingChannel(channel);
+    setProposalMessage("");
+    setProposal(null);
+    try {
+      const response = await fetch("/api/proposals/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ leadId, channel }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const error =
+          result && typeof result === "object" && "error" in result && typeof result.error === "string"
+            ? result.error
+            : "La proposition n’a pas pu être générée.";
+        setProposalMessage(error);
+        return;
+      }
+      const generated =
+        result && typeof result === "object" && "proposal" in result
+          ? result.proposal
+          : null;
+      if (!isGeneratedProposal(generated)) {
+        setProposalMessage("Le serveur a renvoyé une proposition illisible.");
+        return;
+      }
+      setProposal(generated);
+      setProposalMessage("Brouillon enregistré. Relisez-le avant tout envoi.");
+    } catch {
+      setProposalMessage("Impossible de joindre le service d’IA. Réessayez.");
+    } finally {
+      setIsGenerating(false);
+      setGeneratingChannel(null);
+    }
+  }
+
+  async function copyProposal() {
+    if (!proposal) return;
+    try {
+      await navigator.clipboard.writeText(proposal.message);
+      setProposalMessage("Proposition copiée. Vérifiez-la avant de l’envoyer.");
+    } catch {
+      setProposalMessage("Copie impossible dans ce navigateur. Sélectionnez le texte manuellement.");
+    }
+  }
 
   return (
     <div className="prospects-page">
@@ -81,11 +197,17 @@ export function ProspectsTable({
           <h1>Prospects</h1>
           <p>Les entreprises enregistrées dans votre espace Supabase.</p>
         </div>
-        <Link className="prospects-detect-button" href="/settings">
+        <button
+          className="prospects-detect-button"
+          disabled={isDetecting}
+          onClick={runDetection}
+          type="button"
+        >
           <Sparkles size={16} aria-hidden="true" />
-          Configurer la détection
-        </Link>
+          {isDetecting ? "Détection en cours…" : "Lancer une détection"}
+        </button>
       </section>
+      {detectionMessage && <p className="prospects-action-message" role="status">{detectionMessage}</p>}
 
       <section className="prospects-toolbar" aria-label="Filtres des prospects">
         <form className="prospects-filter-form" method="get">
@@ -252,9 +374,36 @@ export function ProspectsTable({
             <div><dt>Budget estimé</dt><dd>{formatFcfa(selectedLead.estimated_budget)}</dd></div>
           </dl>
           <div className="prospect-detail-actions">
-            <button type="button" disabled><Sparkles size={15} /> Générer proposition</button>
-            <button type="button" disabled><Mail size={15} /> Marquer contacté</button>
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={() => generateProposal(selectedLead.id, "whatsapp")}
+            >
+              <Sparkles size={15} />
+              {generatingChannel === "whatsapp" ? "Génération…" : "Brouillon WhatsApp"}
+            </button>
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={() => generateProposal(selectedLead.id, "email")}
+            >
+              <Mail size={15} />
+              {generatingChannel === "email" ? "Génération…" : "Brouillon e-mail"}
+            </button>
           </div>
+          {proposalMessage && <p className="prospects-action-message" role="status">{proposalMessage}</p>}
+          {proposal && (
+            <div className="prospect-proposal-draft">
+              <p>
+                Offre : {formatFcfa(proposal.price_fcfa)} · acompte proposé : {formatFcfa(proposal.deposit_fcfa)}
+              </p>
+              <textarea aria-label="Brouillon de proposition" readOnly value={proposal.message} rows={8} />
+              <button type="button" onClick={copyProposal}>Copier le brouillon</button>
+              <Link className="prospect-proposals-link" href="/propositions">
+                Voir toutes les propositions <ArrowRight size={14} />
+              </Link>
+            </div>
+          )}
         </aside>
       )}
     </div>

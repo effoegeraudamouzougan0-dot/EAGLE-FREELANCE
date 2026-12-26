@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import {
   CAPTCHA_CONFIGURATION_MESSAGE,
+  getAuthEmailErrorMessage,
   isCaptchaAuthError,
 } from "@/lib/supabase/auth-errors";
 import { Activity, ArrowRight, LockKeyhole, Mail } from "lucide-react";
@@ -25,9 +26,16 @@ function LoginContent() {
       ? "Ce lien e-mail a expiré ou a déjà été utilisé. Demandez un nouveau lien, puis réessayez."
       : searchParams.get("error") === "auth_callback"
         ? "La confirmation n’a pas abouti. Demandez un nouveau lien de confirmation."
+        : searchParams.get("error") === "email_not_confirmed"
+          ? "Confirmez votre adresse avec le lien reçu par e-mail avant d’accéder à votre espace."
         : "",
   );
+  const [canResendConfirmation, setCanResendConfirmation] = useState(
+    searchParams.get("error") === "email_not_confirmed",
+  );
+  const [confirmationMessage, setConfirmationMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,7 +49,7 @@ function LoginContent() {
 
     setLoading(true);
     const supabase = createClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword(parsed.data);
+    const { data, error: signInError } = await supabase.auth.signInWithPassword(parsed.data);
     setLoading(false);
 
     if (signInError) {
@@ -60,11 +68,19 @@ function LoginContent() {
         setError(
           "Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail.",
         );
+        setCanResendConfirmation(true);
       } else {
         setError(
           "Connexion impossible. Vérifiez votre connexion Internet puis vos identifiants.",
         );
       }
+      return;
+    }
+
+    if (!data.user.email_confirmed_at) {
+      await supabase.auth.signOut();
+      setError("Confirmez votre adresse avec le lien reçu par e-mail avant d’accéder à votre espace.");
+      setCanResendConfirmation(true);
       return;
     }
 
@@ -74,6 +90,34 @@ function LoginContent() {
         ? next
         : "/dashboard";
     window.location.assign(safeNext);
+  }
+
+  async function resendConfirmation() {
+    const parsedEmail = z.string().trim().email().safeParse(email);
+    if (!parsedEmail.success) {
+      setError("Saisissez d’abord l’adresse e-mail de votre compte.");
+      return;
+    }
+    setResending(true);
+    setError("");
+    setConfirmationMessage("");
+    const supabase = createClient();
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: parsedEmail.data,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    setResending(false);
+    if (resendError) {
+      setError(
+        getAuthEmailErrorMessage(
+          resendError,
+          "Impossible de renvoyer le lien. Vérifiez la configuration e-mail Supabase et réessayez plus tard.",
+        ),
+      );
+      return;
+    }
+    setConfirmationMessage("Nouveau lien envoyé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions.");
   }
 
   return (
@@ -134,6 +178,17 @@ function LoginContent() {
             </div>
 
             {error && <p className="auth-error" role="alert">{error}</p>}
+            {confirmationMessage && <p className="auth-success" role="status">{confirmationMessage}</p>}
+            {canResendConfirmation && (
+              <button
+                className="auth-resend"
+                type="button"
+                onClick={resendConfirmation}
+                disabled={resending}
+              >
+                {resending ? "Envoi…" : "Renvoyer le lien de confirmation"}
+              </button>
+            )}
 
             <button className="auth-submit" type="submit" disabled={loading}>
               {loading ? "Connexion…" : "Se connecter"}

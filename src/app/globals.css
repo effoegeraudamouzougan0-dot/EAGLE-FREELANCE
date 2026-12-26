@@ -1902,6 +1902,25 @@ p {
   color: #9cddb9;
 }
 
+.auth-resend {
+  margin-top: 10px;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  color: #c6b5ff;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-resend:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
 .auth-submit {
   display: flex;
   width: 100%;
@@ -2054,6 +2073,193 @@ p {
 
 .public-contract-message[role="alert"] {
   color: #ffb5a5 !important;
+}
+
+.prospects-detect-button,
+.prospect-detail-actions button:not(:disabled),
+.prospect-proposal-draft button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(173, 148, 255, 0.28);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #8061de, #6850bc);
+  padding: 10px 13px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prospects-detect-button:disabled,
+.prospect-detail-actions button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.prospects-action-message {
+  margin: 10px 0;
+  color: #a6ddb9;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.prospects-action-message[role="alert"] {
+  color: #f0a1aa;
+}
+
+.prospect-proposal-draft {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(16, 18, 27, 0.78);
+  padding: 14px;
+}
+
+.prospect-proposal-draft p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.prospect-proposal-draft textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(7, 8, 14, 0.72);
+  padding: 10px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.prospect-proposals-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.proposals-page {
+  display: grid;
+  gap: 22px;
+  padding: 28px clamp(16px, 3vw, 36px);
+}
+
+.proposals-heading,
+.proposal-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.proposals-heading h1,
+.proposal-card h2 {
+  margin: 0;
+}
+
+.proposals-heading > div > p:last-child {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.proposals-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 16px;
+}
+
+.proposal-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(16, 18, 27, 0.78);
+  padding: 18px;
+}
+
+.proposal-card h2 {
+  font-size: 16px;
+}
+
+.proposal-subject {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.proposal-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.proposal-card textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(7, 8, 14, 0.72);
+  padding: 11px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.proposal-send-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.proposal-send-controls label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.proposal-send-controls input {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(7, 8, 14, 0.72);
+  padding: 10px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+}
+
+.proposal-send-controls button,
+.proposal-copy-button {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(173, 148, 255, 0.28);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #8061de, #6850bc);
+  padding: 10px 13px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.proposal-send-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .landing-page {

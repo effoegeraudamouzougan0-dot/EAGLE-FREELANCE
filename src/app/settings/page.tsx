@@ -192,7 +192,7 @@ export default async function SettingsPage() {
               </div>
               <p className="settings-hint">
                 Ajoutez les clés nécessaires dans <code>.env.local</code> en
-                local et dans les variables d’environnement Vercel en production.
+                local et dans les variables d’environnement Netlify en production.
               </p>
             </section>
 

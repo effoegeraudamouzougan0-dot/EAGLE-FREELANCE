@@ -27,6 +27,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,7 +47,7 @@ export default function RegisterPage() {
 
     setLoading(true);
     const supabase = createClient();
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
@@ -66,7 +67,41 @@ export default function RegisterPage() {
       return;
     }
 
-    setSuccess("Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.");
+    if (data.session && !data.user?.email_confirmed_at) {
+      await supabase.auth.signOut();
+      setError(
+        "Supabase a créé une session sans confirmer l’adresse. Activez la confirmation des e-mails dans Authentication > Providers > Email avant d’utiliser l’espace.",
+      );
+      return;
+    }
+    setSuccess("Compte créé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions, puis confirmez l’adresse avant la connexion.");
+  }
+
+  async function resendConfirmation() {
+    const parsedEmail = z.string().trim().email().safeParse(email);
+    if (!parsedEmail.success) {
+      setError("Saisissez d’abord une adresse e-mail valide.");
+      return;
+    }
+    setResending(true);
+    setError("");
+    const supabase = createClient();
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: parsedEmail.data,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    setResending(false);
+    if (resendError) {
+      setError(
+        getAuthEmailErrorMessage(
+          resendError,
+          "Impossible de renvoyer le lien. Vérifiez le SMTP et les URL autorisées dans Supabase.",
+        ),
+      );
+      return;
+    }
+    setSuccess("Nouveau lien envoyé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions.");
   }
 
   return (
@@ -110,6 +145,16 @@ export default function RegisterPage() {
             </div>
             {error && <p className="auth-error" role="alert">{error}</p>}
             {success && <p className="auth-success" role="status">{success}</p>}
+            {success && (
+              <button
+                className="auth-resend"
+                type="button"
+                onClick={resendConfirmation}
+                disabled={resending}
+              >
+                {resending ? "Envoi…" : "Renvoyer l’e-mail de confirmation"}
+              </button>
+            )}
             <button className="auth-submit" type="submit" disabled={loading}>
               {loading ? "Création…" : "Créer mon compte"}
               {!loading && <ArrowRight size={16} aria-hidden="true" />}

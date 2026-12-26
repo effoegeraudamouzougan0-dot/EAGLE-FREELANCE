@@ -3,9 +3,7 @@ import {
   ArrowRight,
   BarChart3,
   BriefcaseBusiness,
-  FileText,
   MessageCircle,
-  Settings2,
   Sparkles,
   UsersRound,
 } from "lucide-react";
@@ -31,16 +29,6 @@ const sections = {
     icon: UsersRound,
     title: "Prospects",
     description: "Vos prospects réels s’afficheront ici après une détection.",
-  },
-  propositions: {
-    icon: FileText,
-    title: "Propositions",
-    description: "Vos propositions générées seront enregistrées dans cet espace.",
-  },
-  settings: {
-    icon: Settings2,
-    title: "Paramètres",
-    description: "Configurez votre espace et vos intégrations avant le premier lancement.",
   },
   studio: {
     icon: Sparkles,
