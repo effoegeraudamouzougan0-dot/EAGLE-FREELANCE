@@ -36,9 +36,12 @@ Le dépôt GitHub connecté à Netlify est
   automatiquement.
 - Envoi manuel des brouillons e-mail par Resend vers l’adresse saisie. Le statut
   du prospect et la proposition sont mis à jour après l’envoi.
-- Parcours de contrat public existant : visualisation d’un contrat par jeton,
-  acceptation du client, création et vérification de paiement SasPay, puis mise
-  à jour de l’acompte vérifié dans Supabase.
+- Gestionnaire de contrats : création d’un brouillon associé à un prospect,
+  calcul d’un acompte de 50 %, envoi manuel au client par Resend et lien public
+  vers le contrat.
+- Parcours de contrat public : visualisation par jeton, acceptation du client,
+  création et vérification de paiement SasPay, puis mise à jour de l’acompte
+  vérifié dans Supabase.
 - État des clés serveur visible dans Paramètres sans jamais exposer leurs
   valeurs.
 - Pages publiques de confidentialité et conditions d’utilisation.
@@ -48,9 +51,9 @@ Le dépôt GitHub connecté à Netlify est
 - Les sections Conversations, Contrats (gestionnaire), AI Studio et Analytique
   sont encore des pages d’espace réservé ; ne pas prétendre qu’elles offrent
   une gestion complète.
-- Aucune interface de création/envoi de contrat n’est présente dans le
-  gestionnaire. L’acceptation et le paiement concernent un contrat déjà créé
-  dans Supabase par un flux distinct.
+- Le gestionnaire de contrat crée et envoie les contrats, mais ne propose pas
+  encore d’édition, de révocation ni de génération PDF. L’acceptation et le
+  paiement sont disponibles sur le lien public.
 - La page Livraison est un état d’attente ; elle ne sert pas encore de fichier.
 - L’heure de détection est enregistrée, mais aucun déclencheur planifié Netlify
   n’est livré.
@@ -96,6 +99,8 @@ committés, les journaux ou les variables `NEXT_PUBLIC_*`.
 | `POST /api/detections` | Recherche, note et enregistre des prospects | Session Supabase, quota |
 | `POST /api/proposals/generate` | Génère et persiste un brouillon IA | Session Supabase |
 | `POST /api/proposals/[proposal_id]/send` | Envoi e-mail manuel avec Resend | Session, propriété de la proposition |
+| `POST /api/contracts` | Crée un contrat brouillon, génère son jeton public | Session, propriété du prospect |
+| `POST /api/managed-contracts/[contract_id]/send` | Envoie le contrat par Resend et marque le prospect | Session, propriété du contrat |
 | `POST /api/contracts/[public_token]/validate` | Accepte le contrat par le client | Jeton public signé aléatoirement |
 | `POST /api/saspay/checkout` | Crée/reprend une session d’acompte SasPay | Jeton et état du contrat |
 | `POST /api/saspay/status` | Vérifie la session et la transaction côté serveur | Jeton, SasPay, montant/currency |
@@ -130,6 +135,7 @@ src/
     dashboard/                   Métriques Supabase
     prospects/                   Recherche/chargement des prospects
     propositions/                Historique des propositions
+    contrats/                    Gestionnaire des contrats
     settings/                    Paramètres et état des intégrations
     login/, register/            Authentification
     auth/callback/                Callback de confirmation/récupération
@@ -144,6 +150,7 @@ src/
     dashboard.tsx                UI du tableau de bord
     prospects-table.tsx          Tableau, détection et brouillon IA
     proposals-list.tsx           Brouillons, copie et envoi e-mail
+    contracts-manager.tsx        Création, envoi et suivi des contrats
     settings-form.tsx             Formulaire de configuration utilisateur
     public-contract-actions.tsx  Acceptation et paiement du contrat
   lib/

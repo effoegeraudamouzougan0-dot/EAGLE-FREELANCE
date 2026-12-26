@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
-  BriefcaseBusiness,
   MessageCircle,
   Sparkles,
   UsersRound,
@@ -19,11 +18,6 @@ const sections = {
     icon: MessageCircle,
     title: "Conversations",
     description: "Vos échanges apparaîtront ici lorsque vous les aurez reliés à un prospect.",
-  },
-  contrats: {
-    icon: BriefcaseBusiness,
-    title: "Contrats",
-    description: "Retrouvez ici vos contrats créés et leur état de validation.",
   },
   prospects: {
     icon: UsersRound,

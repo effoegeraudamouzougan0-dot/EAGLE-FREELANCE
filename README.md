@@ -130,7 +130,7 @@ npm run start
 | `SASPAY_API_KEY` | Clé `sk_test_...` pour les essais, puis `sk_live_...` après validation |
 | `GOOGLE_PLACES_API_KEY` | Facultative : recherche Google Places ; OpenStreetMap est utilisé en secours |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` ou `OPENROUTER_API_KEY` | Au moins une clé pour générer les propositions par IA |
-| `RESEND_API_KEY` et `RESEND_FROM` | Nécessaires pour envoyer les propositions e-mail ; l’expéditeur doit être validé chez Resend |
+| `RESEND_API_KEY` et `RESEND_FROM` | Nécessaires pour envoyer propositions et contrats par e-mail ; l’expéditeur doit être validé chez Resend |
 
 Ne préfixez jamais `SUPABASE_SERVICE_ROLE_KEY` ou `SASPAY_API_KEY` par
 `NEXT_PUBLIC_`. Ne les ajoutez jamais à Git. `netlify.toml` exclut uniquement
@@ -141,10 +141,11 @@ Supabase avant de tester un paiement.
 
 La détection de prospects et les brouillons de propositions nécessitent une
 session Supabase. Les envois e-mail utilisent Resend uniquement après une action
-manuelle de l’utilisateur ; WhatsApp n’est pas envoyé automatiquement. SasPay
-nécessite une clé marchande et une adresse publique correcte pour les retours de
-paiement. La page Paramètres affiche l’état des clés serveur sans en révéler les
-valeurs.
+manuelle de l’utilisateur ; WhatsApp n’est pas envoyé automatiquement. Le
+gestionnaire permet de créer un brouillon de contrat, puis de l’envoyer au client
+et de suivre son acceptation ainsi que l’acompte via SasPay. SasPay nécessite une
+clé marchande et une adresse publique correcte pour les retours de paiement. La
+page Paramètres affiche l’état des clés serveur sans en révéler les valeurs.
 
 Le planning défini dans `vercel.json` n'est pas activé par ce guide Netlify ;
 la détection planifiée devra être configurée séparément sur Netlify.
