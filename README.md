@@ -130,9 +130,11 @@ encore être validés après configuration des variables et d'Auth Supabase.
 8. Testez les e-mails, l'IA, SasPay en sandbox et la livraison privée avant de
    considérer la migration comme entièrement validée. Gardez le domaine Netlify
    dans Supabase pendant cette période de transition.
-9. Après connexion du dépôt à Vercel, les pushs sur `master` doivent déclencher
-   un déploiement. Vérifiez son état **Ready** dans Vercel avant de partager le
-   nouveau domaine.
+9. Après connexion du dépôt à Vercel, les pushs sur `master` devraient
+   déclencher un déploiement. Vérifiez dans **Settings > Git** que le dépôt
+   `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche Production
+   `master` sont liés. Confirmez que le déploiement a bien le commit poussé et
+   l'état **Ready** avant de partager la nouvelle version.
 
 ### Variables d’environnement
 
@@ -170,6 +172,10 @@ page Paramètres affiche l’état des clés serveur sans en révéler les valeu
 
 La détection planifiée n'est pas implémentée : ne pas configurer Vercel Cron
 tant qu'une route API dédiée n'existe pas.
+
+Le commit `3c56ccc` a été poussé sur GitHub, mais le bundle public Vercel
+contrôlé ensuite était encore ancien. Vérifiez le lien Git/branche et
+redéployez ce commit depuis Vercel; sa publication n'est pas encore confirmée.
 
 Le projet Supabase est actif (`lwaktmiwkbcsksfpzwrt`). Un contrôle des bundles
 de `https://eagle-freelance.vercel.app` a trouvé les références Supabase

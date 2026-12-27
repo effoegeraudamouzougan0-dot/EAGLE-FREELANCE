@@ -13,6 +13,12 @@ source connecté est
 `https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE` (branche
 `master`). Un déploiement Vercel a été observé en état Ready, mais l'authentification
 Supabase et l'envoi d'e-mails restent à valider en production.
+Le commit `3c56ccc` contenant le correctif Auth a été poussé sur `master`.
+Après ce push, le bundle public de l'alias Vercel répondait encore avec
+l'ancienne version et GitHub n'indiquait aucun déploiement pour ce commit :
+le nouveau code n'est donc pas confirmé en production. Vérifier la connexion
+Git dans Vercel, la branche Production `master`, puis redéployer le commit
+`3c56ccc` et confirmer la nouvelle version du bundle.
 
 ## Fonctionnalités présentes dans le code
 
@@ -255,8 +261,12 @@ la disponibilité des intégrations. Netlify reste un ancien hébergement; ne pa
 le présenter comme site actif sans nouvelle vérification.
 
 Après connexion du dépôt à Vercel, les pushs sur `master` devraient déclencher
-automatiquement un déploiement. Vérifier son résultat dans Vercel avant de
-partager une nouvelle version.
+automatiquement un déploiement. Ce comportement n'a pas été confirmé pour
+`3c56ccc`; vérifier les paramètres **Settings > Git**, lier le dépôt source
+correct `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche de production
+`master`. Pour la mise en ligne immédiate, redéployer ce commit depuis la page
+Deployments. Vérifier le commit source affiché et l'état Ready avant d'annoncer
+que le correctif est publié.
 
 Pour le projet déjà créé, le panneau des variables est
 <https://vercel.com/amouzougangerau284-9305/eagle-freelance/settings/environment-variables>.
