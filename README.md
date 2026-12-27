@@ -173,9 +173,11 @@ page Paramètres affiche l’état des clés serveur sans en révéler les valeu
 La détection planifiée n'est pas implémentée : ne pas configurer Vercel Cron
 tant qu'une route API dédiée n'existe pas.
 
-Le commit `3c56ccc` a été poussé sur GitHub, mais le bundle public Vercel
-contrôlé ensuite était encore ancien. Vérifiez le lien Git/branche et
-redéployez ce commit depuis Vercel; sa publication n'est pas encore confirmée.
+Les commits `3c56ccc` (correctif Auth) et `9d60970` (diagnostic) sont sur
+`master`. L'utilisateur indique que GitHub est connecté à Vercel, mais le site
+servait encore l'ancien bundle après ces pushs. Vérifiez dans **Settings > Git**
+le dépôt `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche Production
+`master`, puis redéployez le dernier commit et confirmez le bundle publié.
 
 Le projet Supabase est actif (`lwaktmiwkbcsksfpzwrt`). Un contrôle des bundles
 de `https://eagle-freelance.vercel.app` a trouvé les références Supabase

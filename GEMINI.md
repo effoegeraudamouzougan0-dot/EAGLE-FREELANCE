@@ -13,12 +13,15 @@ source connecté est
 `https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE` (branche
 `master`). Un déploiement Vercel a été observé en état Ready, mais l'authentification
 Supabase et l'envoi d'e-mails restent à valider en production.
-Le commit `3c56ccc` contenant le correctif Auth a été poussé sur `master`.
-Après ce push, le bundle public de l'alias Vercel répondait encore avec
-l'ancienne version et GitHub n'indiquait aucun déploiement pour ce commit :
-le nouveau code n'est donc pas confirmé en production. Vérifier la connexion
-Git dans Vercel, la branche Production `master`, puis redéployer le commit
-`3c56ccc` et confirmer la nouvelle version du bundle.
+L'utilisateur confirme que GitHub est connecté à Vercel. Les commits `3c56ccc`
+(correctif Auth) et `9d60970` (diagnostic) sont bien sur `origin/master`.
+Toutefois, après ces pushs, le bundle public Vercel sert toujours l'ancien
+code et GitHub n'indique aucun déploiement pour ces commits : l'autodéploiement
+n'est donc pas effectif/confirmé pour la source ou la branche sélectionnée.
+Dans Vercel **Settings > Git**, vérifier le dépôt exact
+`effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche de production
+`master`, puis redéployer le commit le plus récent et vérifier le nouveau hash
+du bundle avant d'affirmer que le correctif est en production.
 
 ## Fonctionnalités présentes dans le code
 
@@ -260,13 +263,13 @@ Supabase comme décrit ci-dessous. Le déploiement Ready confirme le build, pas
 la disponibilité des intégrations. Netlify reste un ancien hébergement; ne pas
 le présenter comme site actif sans nouvelle vérification.
 
-Après connexion du dépôt à Vercel, les pushs sur `master` devraient déclencher
-automatiquement un déploiement. Ce comportement n'a pas été confirmé pour
-`3c56ccc`; vérifier les paramètres **Settings > Git**, lier le dépôt source
-correct `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche de production
-`master`. Pour la mise en ligne immédiate, redéployer ce commit depuis la page
-Deployments. Vérifier le commit source affiché et l'état Ready avant d'annoncer
-que le correctif est publié.
+Les pushs sur `master` devraient déclencher un déploiement Vercel lorsque
+l'intégration est configurée. Ce comportement n'a pas été observé pour les
+derniers commits même si l'utilisateur indique que GitHub est connecté.
+Vérifier **Settings > Git**, le dépôt source et la branche Production; si
+nécessaire, redéployer manuellement le dernier commit depuis **Deployments**.
+Vérifier le commit source affiché et le bundle du site avant d'annoncer que le
+correctif est publié.
 
 Pour le projet déjà créé, le panneau des variables est
 <https://vercel.com/amouzougangerau284-9305/eagle-freelance/settings/environment-variables>.
