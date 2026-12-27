@@ -8,6 +8,19 @@ export function isCaptchaAuthError(error: SupabaseAuthError) {
   return error.code === "captcha_failed" || /captcha/i.test(error.message);
 }
 
+export function getAuthRequestErrorMessage(error: unknown, fallback: string) {
+  if (
+    error instanceof Error &&
+    error.message.includes("variables publiques Supabase sont absentes")
+  ) {
+    return error.message;
+  }
+  if (error instanceof Error && error.name === "AbortError") {
+    return "Supabase ne répond pas. Vérifiez les variables Vercel et la connexion, puis réessayez.";
+  }
+  return fallback;
+}
+
 export function getAuthEmailErrorMessage(
   error: SupabaseAuthError,
   fallback: string,

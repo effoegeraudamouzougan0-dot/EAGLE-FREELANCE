@@ -4,7 +4,10 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
-import { getAuthEmailErrorMessage } from "@/lib/supabase/auth-errors";
+import {
+  getAuthEmailErrorMessage,
+  getAuthRequestErrorMessage,
+} from "@/lib/supabase/auth-errors";
 import { Activity, ArrowRight, LockKeyhole, Mail, UserRound } from "lucide-react";
 
 const registerSchema = z
@@ -46,35 +49,45 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    const supabase = createClient();
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: {
-        data: { full_name: parsed.data.fullName },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    setLoading(false);
+    try {
+      const supabase = createClient();
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: {
+          data: { full_name: parsed.data.fullName },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
 
-    if (signUpError) {
+      if (signUpError) {
+        setError(
+          getAuthEmailErrorMessage(
+            signUpError,
+            "Impossible de créer le compte. Vérifiez la configuration e-mail de Supabase puis réessayez.",
+          ),
+        );
+        return;
+      }
+
+      if (data.session && !data.user?.email_confirmed_at) {
+        await supabase.auth.signOut();
+        setError(
+          "Supabase a créé une session sans confirmer l’adresse. Activez la confirmation des e-mails dans Authentication > Providers > Email avant d’utiliser l’espace.",
+        );
+        return;
+      }
+      setSuccess("Compte créé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions, puis confirmez l’adresse avant la connexion.");
+    } catch (requestError) {
       setError(
-        getAuthEmailErrorMessage(
-          signUpError,
+        getAuthRequestErrorMessage(
+          requestError,
           "Impossible de créer le compte. Vérifiez la configuration e-mail de Supabase puis réessayez.",
         ),
       );
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    if (data.session && !data.user?.email_confirmed_at) {
-      await supabase.auth.signOut();
-      setError(
-        "Supabase a créé une session sans confirmer l’adresse. Activez la confirmation des e-mails dans Authentication > Providers > Email avant d’utiliser l’espace.",
-      );
-      return;
-    }
-    setSuccess("Compte créé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions, puis confirmez l’adresse avant la connexion.");
   }
 
   async function resendConfirmation() {
@@ -85,23 +98,33 @@ export default function RegisterPage() {
     }
     setResending(true);
     setError("");
-    const supabase = createClient();
-    const { error: resendError } = await supabase.auth.resend({
-      type: "signup",
-      email: parsedEmail.data,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    });
-    setResending(false);
-    if (resendError) {
+    try {
+      const supabase = createClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: parsedEmail.data,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (resendError) {
+        setError(
+          getAuthEmailErrorMessage(
+            resendError,
+            "Impossible de renvoyer le lien. Vérifiez le SMTP et les URL autorisées dans Supabase.",
+          ),
+        );
+        return;
+      }
+      setSuccess("Nouveau lien envoyé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions.");
+    } catch (requestError) {
       setError(
-        getAuthEmailErrorMessage(
-          resendError,
+        getAuthRequestErrorMessage(
+          requestError,
           "Impossible de renvoyer le lien. Vérifiez le SMTP et les URL autorisées dans Supabase.",
         ),
       );
-      return;
+    } finally {
+      setResending(false);
     }
-    setSuccess("Nouveau lien envoyé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions.");
   }
 
   return (

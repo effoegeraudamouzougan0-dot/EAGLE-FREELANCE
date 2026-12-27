@@ -7,9 +7,12 @@ permet de configurer son activité et ses offres, de rechercher des entreprises
 locales à partir de données réelles, de préparer des propositions commerciales,
 puis de suivre les prospects, contrats et acomptes dans un espace privé.
 
-Site de production connu : <https://eagle-freelance.netlify.app>.
-Le dépôt GitHub connecté à Netlify est
-`effoegeraudamouzougan0-dot/EAGLE-FREELANCE`, branche `master`.
+Site Vercel observé en ligne : <https://eagle-freelance.vercel.app>.
+L'URL Netlify précédente est <https://eagle-freelance.netlify.app>. Le dépôt
+source connecté est
+`https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE` (branche
+`master`). Un déploiement Vercel a été observé en état Ready, mais l'authentification
+Supabase et l'envoi d'e-mails restent à valider en production.
 
 ## Fonctionnalités présentes dans le code
 
@@ -92,13 +95,18 @@ Le dépôt GitHub connecté à Netlify est
 Pour la production, configurer dans Supabase :
 
 - Authentication > Providers > Email : activé, confirmation d’adresse activée.
-- Authentication > URL Configuration : Site URL de production,
-  `https://eagle-freelance.netlify.app/auth/callback` dans Redirect URLs et les
-  URL locales nécessaires aux développements.
+- Authentication > URL Configuration : définir
+  `https://eagle-freelance.vercel.app` comme Site URL. Ajouter aux Redirect
+  URLs `https://eagle-freelance.vercel.app/auth/callback` et
+  `https://eagle-freelance.vercel.app/auth/callback?next=%2Freset-password`.
+  Garder les URL Netlify aussi longtemps que l'ancien site reste utilisé.
 - Authentication > SMTP Settings : SMTP transactionnel configuré avec un
   expéditeur dont le domaine est vérifié. Les messages sont envoyés à l’adresse
   saisie par le nouvel utilisateur, y compris Gmail ; vérifier aussi Spam et
-  Promotions.
+  Promotions. Pour Resend SMTP, hôte `smtp.resend.com`, port `465` ou `587`,
+  utilisateur `resend`, expéditeur validé et secret Resend configuré directement
+  dans la console Supabase. L'API Resend dans Vercel ne configure pas à elle
+  seule le SMTP de Supabase Auth.
 - Le SMTP de Supabase Auth est distinct de l’API Resend des propositions.
 
 Ne jamais demander ou inclure des secrets SMTP dans le chat, les fichiers
@@ -135,8 +143,9 @@ après vérification par le prestataire.
   (service role) uniquement pour les pages/actions publiques de contrat et de
   paiement.
 - Zod pour validation, Lucide React pour les icônes.
-- Netlify pour l’hébergement et le build Next.js ; GitHub est la source du
-  déploiement.
+- Netlify héberge le site actuellement publié avec le build Next.js ; Vercel
+  est la cible de migration en cours. GitHub (`master`) est la source prévue
+  pour les déploiements Vercel après l'import du dépôt.
 - Google Places API ; OpenStreetMap Nominatim et Overpass comme source de
   secours.
 - Fournisseurs IA : Gemini, Groq, OpenRouter ; e-mail de proposition : Resend ;
@@ -219,10 +228,11 @@ Voir `.env.example` pour les noms. Principales variables :
 - `RESEND_API_KEY`, `RESEND_FROM` pour l’envoi de propositions e-mail.
 - `SASPAY_API_KEY` et `APP_URL` (ou `NEXT_PUBLIC_APP_URL`) pour les paiements.
 
-Les valeurs réelles vivent dans `.env.local` ou dans Netlify Environment
-Variables, jamais dans Git. Dans Netlify, les variables serveur doivent être
-définies pour le contexte de production et le site doit être redéployé après
-modification des variables.
+Les valeurs réelles vivent dans `.env.local` ou dans les variables du projet
+Vercel, jamais dans Git. Ajouter les variables au contexte Production (et aux
+contextes Preview/Development si nécessaire) avant le déploiement. Redéployer
+après toute modification des variables. `APP_URL` et `NEXT_PUBLIC_APP_URL`
+doivent contenir le domaine Vercel attribué.
 
 ## Développement, vérification et publication
 
@@ -236,14 +246,68 @@ npx eslint --no-cache src
 npm run build
 ```
 
-Après une modification validée, pousser sur `master`. Si l’intégration GitHub
-du site Netlify est active, chaque push déclenche le build Netlify et le
-déploiement en production après réussite. Vérifier l’état **Published** dans
-Netlify et tester le site avant d’annoncer la publication.
+Le projet Vercel `eagle-freelance` est déjà créé et le domaine
+<https://eagle-freelance.vercel.app> répond. Le dépôt source est
+`https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE`, branche
+`master`. Vérifier les variables, redéployer, puis mettre à jour les URL Auth
+Supabase comme décrit ci-dessous. Le déploiement Ready confirme le build, pas
+la disponibilité des intégrations. Netlify reste un ancien hébergement; ne pas
+le présenter comme site actif sans nouvelle vérification.
+
+Après connexion du dépôt à Vercel, les pushs sur `master` devraient déclencher
+automatiquement un déploiement. Vérifier son résultat dans Vercel avant de
+partager une nouvelle version.
+
+Pour le projet déjà créé, le panneau des variables est
+<https://vercel.com/amouzougangerau284-9305/eagle-freelance/settings/environment-variables>.
+Si l'assistant n'a pas accès à la session Vercel, l'utilisateur doit ouvrir ce
+lien dans son navigateur connecté. Définir les clés au minimum pour le scope
+**Production**, sauvegarder, puis redéployer le dernier commit.
+
+Pour que l'authentification Supabase fonctionne sur le domaine Vercel :
+
+1. Dans Vercel, définir au scope **Production**
+   `NEXT_PUBLIC_SUPABASE_URL=https://lwaktmiwkbcsksfpzwrt.supabase.co` et
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` avec la clé Publishable du même
+   projet. Un contrôle des bundles JavaScript de production a trouvé les
+   références de variables Supabase non remplacées au build : les deux clés
+   publiques n'étaient donc pas injectées dans le déploiement contrôlé.
+2. Après avoir sauvegardé les valeurs, redéployer en production : `NEXT_PUBLIC_*`
+   est injecté au build et un déploiement déjà créé ne reçoit pas les nouvelles
+   valeurs rétroactivement.
+3. Dans Supabase > Authentication > URL Configuration, définir
+   `https://eagle-freelance.vercel.app` comme Site URL et autoriser les URL
+   `https://eagle-freelance.vercel.app/auth/callback` et
+   `https://eagle-freelance.vercel.app/auth/callback?next=%2Freset-password`.
+   Garder les Redirect URLs Netlify tant que l'ancien site est utilisé.
+4. Vérifier Authentication > Providers > Email et l'état de confirmation
+   d'adresse. Pour recevoir les liens de confirmation de façon fiable,
+   configurer également un SMTP vérifié dans Supabase Auth.
+5. Tester inscription, connexion et envoi de lien après configuration. Le projet
+   Supabase `EAGLE FREELANCE` (`lwaktmiwkbcsksfpzwrt`) est `ACTIVE_HEALTHY` ;
+   cela confirme que le projet existe et que sa base est active, pas que les
+   valeurs Vercel/Auth/SMTP sont bien configurées.
+   Une requête publique à `/auth/v1/settings`, avec la clé publishable du
+   projet, a confirmé que les inscriptions sont autorisées et que
+   `mailer_autoconfirm=false` (les e-mails doivent donc être confirmés). Cela ne
+   révèle pas l'état du SMTP. La capture de dépannage montre `/forgot-password` :
+   son bouton envoie un e-mail de réinitialisation, pas le lien de confirmation.
+   Pour confirmer un compte existant, utiliser « Renvoyer le lien de confirmation »
+   sur la page de connexion ; chercher les courriels aussi dans Spam/Promotions.
+
+Les formulaires de connexion, inscription, renvoi de confirmation et récupération
+du mot de passe annulent désormais leurs requêtes navigateur vers Supabase après
+15 secondes et affichent une erreur au lieu de rester indéfiniment sur « Envoi… ».
+
+Les autres intégrations utilisent `SUPABASE_SERVICE_ROLE_KEY`,
+`APP_URL`/`NEXT_PUBLIC_APP_URL`, `RESEND_API_KEY` + `RESEND_FROM`,
+`SASPAY_API_KEY` et au moins une clé IA (`GEMINI_API_KEY`, `GROQ_API_KEY` ou
+`OPENROUTER_API_KEY`). `GOOGLE_PLACES_API_KEY` est facultative, avec OSM comme
+solution de repli. Ne jamais coller les valeurs secrètes dans le chat.
 
 Ne jamais affirmer qu’un déploiement a réussi avant d’avoir vérifié le résultat
-Netlify, ni affirmer qu’un fournisseur est opérationnel sans une configuration
-serveur valide et un test réel.
+chez l'hébergeur concerné, ni affirmer qu’un fournisseur est opérationnel sans
+une configuration serveur valide et un test réel.
 
 ## Décisions de conception
 

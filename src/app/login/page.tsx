@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   CAPTCHA_CONFIGURATION_MESSAGE,
   getAuthEmailErrorMessage,
+  getAuthRequestErrorMessage,
   isCaptchaAuthError,
 } from "@/lib/supabase/auth-errors";
 import { Activity, ArrowRight, LockKeyhole, Mail } from "lucide-react";
@@ -48,48 +49,58 @@ function LoginContent() {
     }
 
     setLoading(true);
-    const supabase = createClient();
-    const { data, error: signInError } = await supabase.auth.signInWithPassword(parsed.data);
-    setLoading(false);
+    try {
+      const supabase = createClient();
+      const { data, error: signInError } = await supabase.auth.signInWithPassword(parsed.data);
 
-    if (signInError) {
-      if (isCaptchaAuthError(signInError)) {
-        setError(CAPTCHA_CONFIGURATION_MESSAGE);
-      } else if (
-        signInError.message.toLowerCase().includes("invalid login credentials")
-        || signInError.code === "invalid_credentials"
-      ) {
-        setError(
-          "Aucun compte ne correspond à ces identifiants. Créez votre compte ou vérifiez votre mot de passe.",
-        );
-      } else if (
-        signInError.message.toLowerCase().includes("email not confirmed")
-      ) {
-        setError(
-          "Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail.",
-        );
-        setCanResendConfirmation(true);
-      } else {
-        setError(
-          "Connexion impossible. Vérifiez votre connexion Internet puis vos identifiants.",
-        );
+      if (signInError) {
+        if (isCaptchaAuthError(signInError)) {
+          setError(CAPTCHA_CONFIGURATION_MESSAGE);
+        } else if (
+          signInError.message.toLowerCase().includes("invalid login credentials")
+          || signInError.code === "invalid_credentials"
+        ) {
+          setError(
+            "Aucun compte ne correspond à ces identifiants. Créez votre compte ou vérifiez votre mot de passe.",
+          );
+        } else if (
+          signInError.message.toLowerCase().includes("email not confirmed")
+        ) {
+          setError(
+            "Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail.",
+          );
+          setCanResendConfirmation(true);
+        } else {
+          setError(
+            "Connexion impossible. Vérifiez votre connexion Internet puis vos identifiants.",
+          );
+        }
+        return;
       }
-      return;
-    }
 
-    if (!data.user.email_confirmed_at) {
-      await supabase.auth.signOut();
-      setError("Confirmez votre adresse avec le lien reçu par e-mail avant d’accéder à votre espace.");
-      setCanResendConfirmation(true);
-      return;
-    }
+      if (!data.user.email_confirmed_at) {
+        await supabase.auth.signOut();
+        setError("Confirmez votre adresse avec le lien reçu par e-mail avant d’accéder à votre espace.");
+        setCanResendConfirmation(true);
+        return;
+      }
 
-    const next = searchParams.get("next");
-    const safeNext =
-      next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\")
-        ? next
-        : "/dashboard";
-    window.location.assign(safeNext);
+      const next = searchParams.get("next");
+      const safeNext =
+        next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\")
+          ? next
+          : "/dashboard";
+      window.location.assign(safeNext);
+    } catch (requestError) {
+      setError(
+        getAuthRequestErrorMessage(
+          requestError,
+          "Connexion impossible. Vérifiez la configuration Supabase et réessayez.",
+        ),
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function resendConfirmation() {
@@ -101,23 +112,33 @@ function LoginContent() {
     setResending(true);
     setError("");
     setConfirmationMessage("");
-    const supabase = createClient();
-    const { error: resendError } = await supabase.auth.resend({
-      type: "signup",
-      email: parsedEmail.data,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    });
-    setResending(false);
-    if (resendError) {
+    try {
+      const supabase = createClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: parsedEmail.data,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (resendError) {
+        setError(
+          getAuthEmailErrorMessage(
+            resendError,
+            "Impossible de renvoyer le lien. Vérifiez la configuration e-mail Supabase et réessayez plus tard.",
+          ),
+        );
+        return;
+      }
+      setConfirmationMessage("Nouveau lien envoyé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions.");
+    } catch (requestError) {
       setError(
-        getAuthEmailErrorMessage(
-          resendError,
+        getAuthRequestErrorMessage(
+          requestError,
           "Impossible de renvoyer le lien. Vérifiez la configuration e-mail Supabase et réessayez plus tard.",
         ),
       );
-      return;
+    } finally {
+      setResending(false);
     }
-    setConfirmationMessage("Nouveau lien envoyé. Vérifiez votre boîte Gmail, ainsi que les dossiers Spam et Promotions.");
   }
 
   return (

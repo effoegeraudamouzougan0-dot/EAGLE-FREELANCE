@@ -6,7 +6,7 @@ LeadPilot AI prépare des opportunités commerciales locales pour les freelances
 
 - Node.js 20 ou 22
 - Un projet Supabase
-- Un compte Netlify
+- Un compte Vercel et un accès GitHub au dépôt
 
 ## Installation
 
@@ -43,9 +43,10 @@ Ne placez aucun secret avec le préfixe `NEXT_PUBLIC_`.
 Le client accepte d'abord le contrat envoyé, puis peut ouvrir la page de
 paiement SasPay. L'application vérifie ensuite l'état de la session et la
 transaction auprès de SasPay ; une redirection seule ne confirme jamais un
-paiement. Seul un acompte vérifié comme réussi est marqué payé. Les clés SasPay
-et la clé service-role doivent aussi être configurées dans les variables
-d'environnement serveur de Netlify. Les clés `sk_live_...` ne doivent être
+paiement. Chaque versement n'est marqué payé qu'après vérification auprès de
+SasPay. Les clés SasPay et la clé service-role doivent être configurées côté
+serveur chez l'hébergeur actif (Netlify jusqu'à la migration, puis Vercel).
+Les clés `sk_live_...` ne doivent être
 utilisées qu'après validation des paiements de test.
 
 ## Configuration Auth
@@ -61,19 +62,21 @@ Dans Supabase :
    Si cette protection reste activée, la connexion, l’inscription et la récupération
    de mot de passe échouent avec `captcha_failed`.
 5. Ouvrez **Authentication > URL Configuration**.
-6. Utilisez `https://eagle-freelance.netlify.app` comme **Site URL** en
-   production (ou l’adresse réelle du site si elle a changé).
+6. Définissez `https://eagle-freelance.vercel.app` comme **Site URL** après le
+   déploiement Vercel. Gardez aussi le domaine Netlify dans Redirect URLs tant
+   que l'ancien site reste utilisé.
 7. Ajoutez dans **Redirect URLs** :
    - `http://localhost:3000/auth/callback`
    - `http://localhost:3000/auth/callback?next=%2Freset-password`
    - `https://eagle-freelance.netlify.app/auth/callback`
    - `https://eagle-freelance.netlify.app/auth/callback?next=%2Freset-password`
-8. Ajoutez aussi tout domaine personnalisé et ses URL de callback.
+   - `https://eagle-freelance.vercel.app/auth/callback`
+   - `https://eagle-freelance.vercel.app/auth/callback?next=%2Freset-password`
 
 Après confirmation d'adresse, l'application crée la session puis ouvre
 `/dashboard`. L’inscription affiche une confirmation et permet de renvoyer le
 lien. La connexion d’une adresse non confirmée est refusée et propose aussi un
-renvoi. Le lien doit être ouvert dans le même site Netlify pour que le callback
+renvoi. Le lien doit être ouvert sur le domaine qui l'a envoyé pour que le callback
 Supabase crée la session.
 
 Supabase envoie le lien de confirmation à l’adresse saisie (par exemple une
@@ -82,6 +85,10 @@ configurez un SMTP personnalisé dans **Authentication > SMTP Settings**,
 vérifiez le domaine d’envoi chez le fournisseur SMTP (par exemple Resend), puis
 utilisez une adresse expéditrice de ce domaine. Le SMTP d’authentification
 Supabase est distinct de l’API Resend utilisée pour envoyer des propositions.
+Pour l'intégration SMTP Resend, configurez l'hôte `smtp.resend.com`, le port
+`465` ou `587`, l'utilisateur `resend`, un expéditeur vérifié et le secret SMTP
+fourni par Resend (la clé API doit rester dans la console sécurisée, jamais
+dans Git ou dans le chat).
 Le service d’e-mail par défaut de Supabase limite le nombre d’envois. Si
 `over_email_send_rate_limit` apparaît, attendez ou configurez un SMTP
 personnalisé. Vérifiez aussi Spam et Promotions. Ne mettez jamais le mot de
@@ -94,48 +101,56 @@ npm run build
 npm run start
 ```
 
-## Déploiement Netlify
+## Déploiement Vercel
 
-1. Ouvrez https://app.netlify.com/start et connectez-vous à Netlify.
-2. Choisissez **Add new project** puis **Import an existing project**.
-3. Sélectionnez GitHub et autorisez Netlify à accéder au dépôt
-   `effoegeraudamouzougan0-dot/EAGLE-FREELANCE`.
-4. Sélectionnez la branche `master`. Netlify détecte Next.js ; gardez la
-   configuration de build proposée (`npm run build`) et ne définissez pas
-   manuellement un dossier de publication.
-5. Avant le premier déploiement, ouvrez **Project configuration >
-   Environment variables** et ajoutez les variables ci-dessous. Choisissez
-   les contextes **Production** et **Deploy previews** selon vos besoins.
-6. Déployez le site. Netlify vous fournira une adresse HTTPS en
-   `*.netlify.app`.
-7. Remplacez `http://localhost:3000` par cette adresse HTTPS dans
-   `APP_URL` et `NEXT_PUBLIC_APP_URL`, puis relancez un déploiement.
-8. Dans Supabase, définissez cette adresse comme **Authentication > URL
-   Configuration > Site URL** et ajoutez-la aux **Redirect URLs**, avec
-   `/auth/callback` et `/auth/callback?next=%2Freset-password`.
-9. Après chaque push sur `master`, Netlify doit lancer automatiquement un
-   déploiement de production si le build automatique Git est activé pour ce
-   dépôt. Vérifiez **Deploys** dans Netlify et attendez l’état **Published**
-   avant de partager le site.
+Le projet Vercel `eagle-freelance` est déployé à
+<https://eagle-freelance.vercel.app>. Le backend et les envois d'e-mail doivent
+encore être validés après configuration des variables et d'Auth Supabase.
+
+1. Ouvrez https://vercel.com/new.
+2. Dans **Import Git Repository**, collez
+   `https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE`.
+3. Sélectionnez la branche `master` et autorisez Vercel à accéder au dépôt si
+   cela est demandé. Si Vercel demande un nom de projet/dépôt, saisissez
+   `eagle-freelance` en minuscules (les majuscules sont refusées). Vercel
+   détecte Next.js ; gardez la commande `npm run build`.
+4. Dans **Project Settings > Environment Variables**, ajoutez les variables
+   du tableau ci-dessous au contexte **Production** avant le premier déploiement.
+   Ajoutez aussi Preview/Development si nécessaire.
+5. Pour le projet déployé `eagle-freelance`, utiliser
+   `https://eagle-freelance.vercel.app` dans `APP_URL` et
+   `NEXT_PUBLIC_APP_URL`.
+6. Déployez/redéployez après l'ajout des variables. Les valeurs
+   `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sont
+   intégrées au build : les ajouter après coup ne corrige pas un déploiement
+   existant tant qu'un nouveau build n'a pas été effectué.
+7. Dans Supabase, définir le domaine Vercel comme **Site URL** et ajouter ses
+   deux callbacks dans **Redirect URLs**, en gardant Netlify dans la liste.
+   Tester inscription, confirmation et connexion.
+8. Testez les e-mails, l'IA, SasPay en sandbox et la livraison privée avant de
+   considérer la migration comme entièrement validée. Gardez le domaine Netlify
+   dans Supabase pendant cette période de transition.
+9. Après connexion du dépôt à Vercel, les pushs sur `master` doivent déclencher
+   un déploiement. Vérifiez son état **Ready** dans Vercel avant de partager le
+   nouveau domaine.
 
 ### Variables d’environnement
 
-| Variable | Valeur à mettre dans Netlify |
+| Variable | Valeur à mettre dans Vercel |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clé publishable du projet Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Clé `service_role` Supabase, serveur uniquement |
-| `NEXT_PUBLIC_APP_URL` | URL HTTPS attribuée par Netlify |
-| `APP_URL` | La même URL HTTPS attribuée par Netlify |
+| `NEXT_PUBLIC_APP_URL` | URL HTTPS attribuée par Vercel |
+| `APP_URL` | La même URL HTTPS attribuée par Vercel |
 | `SASPAY_API_KEY` | Clé `sk_test_...` pour les essais, puis `sk_live_...` après validation |
 | `GOOGLE_PLACES_API_KEY` | Facultative : recherche Google Places ; OpenStreetMap est utilisé en secours |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` ou `OPENROUTER_API_KEY` | Au moins une clé pour générer les propositions par IA |
 | `RESEND_API_KEY` et `RESEND_FROM` | Nécessaires pour envoyer propositions et contrats par e-mail ; l’expéditeur doit être validé chez Resend |
 
 Ne préfixez jamais `SUPABASE_SERVICE_ROLE_KEY` ou `SASPAY_API_KEY` par
-`NEXT_PUBLIC_`. Ne les ajoutez jamais à Git. `netlify.toml` exclut uniquement
-les deux variables Supabase publiques de l'analyse de secrets, car Next.js les
-intègre volontairement à son bundle. Les clés privées restent analysées. La migration
+`NEXT_PUBLIC_`. Ne les ajoutez jamais à Git. `netlify.toml` ne règle que
+l'analyse de secrets Netlify ; il n'est pas utilisé par Vercel. La migration
 `supabase/migrations/202612250001_saspay_support.sql` doit être appliquée dans
 Supabase avant de tester un paiement.
 
@@ -153,7 +168,14 @@ SasPay nécessite une
 clé marchande et une adresse publique correcte pour les retours de paiement. La
 page Paramètres affiche l’état des clés serveur sans en révéler les valeurs.
 
-Le planning défini dans `vercel.json` n'est pas activé par ce guide Netlify ;
-la détection planifiée devra être configurée séparément sur Netlify.
+La détection planifiée n'est pas implémentée : ne pas configurer Vercel Cron
+tant qu'une route API dédiée n'existe pas.
+
+Le projet Supabase est actif (`lwaktmiwkbcsksfpzwrt`). Un contrôle des bundles
+de `https://eagle-freelance.vercel.app` a trouvé les références Supabase
+publiques non résolues dans le build vérifié. Confirmez que les deux variables
+publiques du tableau sont définies pour Production puis redéployez. Les
+formulaires Auth expirent maintenant leurs requêtes après 15 secondes et
+affichent une erreur au lieu de rester bloqués sur « Envoi… ».
 
 Les données affichées proviennent uniquement de Supabase. Aucun lead fictif n'est inclus.

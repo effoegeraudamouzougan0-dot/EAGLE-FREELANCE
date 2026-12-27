@@ -4,7 +4,10 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
-import { getAuthEmailErrorMessage } from "@/lib/supabase/auth-errors";
+import {
+  getAuthEmailErrorMessage,
+  getAuthRequestErrorMessage,
+} from "@/lib/supabase/auth-errors";
 import { Activity, ArrowRight, Mail } from "lucide-react";
 
 const forgotSchema = z.object({
@@ -27,23 +30,34 @@ export default function ForgotPasswordPage() {
       return;
     }
     setLoading(true);
-    const supabase = createClient();
-    const redirectTo = new URL("/auth/callback", window.location.origin);
-    redirectTo.searchParams.set("next", "/reset-password");
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-      redirectTo: redirectTo.toString(),
-    });
-    setLoading(false);
-    if (resetError) {
+    try {
+      const supabase = createClient();
+      const redirectTo = new URL("/auth/callback", window.location.origin);
+      redirectTo.searchParams.set("next", "/reset-password");
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        parsed.data.email,
+        { redirectTo: redirectTo.toString() },
+      );
+      if (resetError) {
+        setError(
+          getAuthEmailErrorMessage(
+            resetError,
+            "Impossible d’envoyer le lien. Vérifiez la configuration e-mail de Supabase et réessayez.",
+          ),
+        );
+        return;
+      }
+      setSuccess("Si ce compte existe, un lien de réinitialisation vient d’être envoyé.");
+    } catch (requestError) {
       setError(
-        getAuthEmailErrorMessage(
-          resetError,
+        getAuthRequestErrorMessage(
+          requestError,
           "Impossible d’envoyer le lien. Vérifiez la configuration e-mail de Supabase et réessayez.",
         ),
       );
-      return;
+    } finally {
+      setLoading(false);
     }
-    setSuccess("Si ce compte existe, un lien de réinitialisation vient d’être envoyé.");
   }
 
   return (
