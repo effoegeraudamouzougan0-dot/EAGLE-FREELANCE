@@ -24,6 +24,12 @@ Dans Vercel **Settings > Git**, vérifier le dépôt exact
 `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche de production
 `master`, puis redéployer le commit le plus récent et vérifier le nouveau hash
 du bundle avant d'affirmer que le correctif est en production.
+La capture Vercel du 2026-12-28 16:09 UTC montre les déploiements Production
+nommés « Commit initial », lancés comme redéploiements d'anciens déploiements.
+Ce n'est pas une preuve que le commit Git `0b7453e` (correctif Auth) a été
+construit. Après le push d'un nouveau commit sur `master`, vérifier qu'un
+déploiement **Git** apparaît avec le hash correspondant ; ne pas redéployer un
+ancien « Commit initial » en pensant récupérer les derniers fichiers.
 Au contrôle du 2026-12-28 15:59 UTC, le domaine stable Vercel inclut la
 référence Supabase `lwaktmiwkbcsksfpzwrt`, mais le bundle de connexion n'est pas
 celui du build local avec le délai Auth de 10 secondes. L'URL éphémère affichée
