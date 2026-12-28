@@ -14,8 +14,9 @@ source connecté est
 `master`). Un déploiement Vercel a été observé en état Ready, mais l'authentification
 Supabase et l'envoi d'e-mails restent à valider en production.
 L'utilisateur confirme que GitHub est connecté à Vercel. Les commits `3c56ccc`
-(correctif Auth), `9d60970` (diagnostic), `67fc85a` (statut du déploiement) et
-`e0029b0` (noms de variables) sont sur `origin/master`. Toutefois, après ces
+(correctif Auth), `9d60970` (diagnostic), `67fc85a` (statut du déploiement),
+`e0029b0` (noms de variables) et `0b7453e` (délai Auth 10 secondes) sont sur
+`origin/master`. Toutefois, après ces
 pushs, le bundle public Vercel sert toujours l'ancien code et GitHub n'indique
 aucun déploiement pour ces commits : l'autodéploiement n'est donc pas
 effectif/confirmé pour la source ou la branche sélectionnée.
@@ -23,6 +24,14 @@ Dans Vercel **Settings > Git**, vérifier le dépôt exact
 `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche de production
 `master`, puis redéployer le commit le plus récent et vérifier le nouveau hash
 du bundle avant d'affirmer que le correctif est en production.
+Au contrôle du 2026-12-28 15:59 UTC, le domaine stable Vercel inclut la
+référence Supabase `lwaktmiwkbcsksfpzwrt`, mais le bundle de connexion n'est pas
+celui du build local avec le délai Auth de 10 secondes. L'URL éphémère affichée
+dans la capture retourne HTTP 404 ; utiliser le domaine stable
+`https://eagle-freelance.vercel.app`. Un test Auth avec des identifiants
+volontairement invalides retourne HTTP 400 en 2,6 secondes depuis
+l'environnement de diagnostic : l'API Supabase répond, sans tester le compte
+Gmail, le SMTP ou la connectivité depuis le navigateur de l'utilisateur.
 La capture Vercel du 2026-12-28 montre des variables nommées `tavily_key`,
 `renvoyer`, `grok_api`, `chasseur`, `URL` et `sb_publishable`. Ces noms ne
 correspondent pas à ceux lus dans `process.env` par le code : Vercel ne

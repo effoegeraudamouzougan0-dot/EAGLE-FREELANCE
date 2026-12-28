@@ -195,12 +195,14 @@ page Paramètres affiche l’état des clés serveur sans en révéler les valeu
 La détection planifiée n'est pas implémentée : ne pas configurer Vercel Cron
 tant qu'une route API dédiée n'existe pas.
 
-Les commits `3c56ccc`, `9d60970`, `67fc85a` et `e0029b0` sont sur `master`.
-La capture du 2026-12-28 montre encore le bouton de connexion sur « Connexion… ».
-Le domaine de déploiement unique de la capture renvoyait 404 lors du contrôle,
-et le domaine stable servait toujours l'ancien bundle. Un suivi réduit le délai
-Auth à 10 secondes, mais ne résout pas la configuration distante et ne sera
-effectif qu'une fois déployé. Vérifiez dans **Settings > Git**
+Les commits `3c56ccc`, `9d60970`, `67fc85a`, `e0029b0` et `0b7453e` sont sur
+`master`. Au contrôle du 2026-12-28 15:59 UTC, le domaine stable contenait la
+référence Supabase attendue, mais son bundle login ne correspondait pas au build
+local incluant le délai Auth de 10 secondes. Le domaine éphémère de la capture
+répondait 404. Une requête Auth Supabase avec des identifiants volontairement
+invalides a retourné HTTP 400 en 2,6 s depuis l'environnement de diagnostic :
+l'API est joignable, mais ce test ne valide pas le compte, le SMTP ni le
+navigateur de l'utilisateur. Vérifiez dans **Settings > Git**
 le dépôt `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche Production
 `master`, puis redéployez le dernier commit et confirmez le bundle publié.
 
@@ -208,7 +210,7 @@ Le projet Supabase est actif (`lwaktmiwkbcsksfpzwrt`). Un contrôle des bundles
 de `https://eagle-freelance.vercel.app` a trouvé les références Supabase
 publiques non résolues dans le build vérifié. Confirmez que les deux variables
 publiques du tableau sont définies pour Production puis redéployez. Les
-formulaires Auth expirent maintenant leurs requêtes après 10 secondes et
-affichent une erreur au lieu de rester bloqués sur « Envoi… ».
+formulaires Auth expirent les requêtes après 10 secondes et affichent une erreur
+au lieu de rester bloqués sur « Envoi… » une fois le nouveau build publié.
 
 Les données affichées proviennent uniquement de Supabase. Aucun lead fictif n'est inclus.
