@@ -195,9 +195,12 @@ page Paramètres affiche l’état des clés serveur sans en révéler les valeu
 La détection planifiée n'est pas implémentée : ne pas configurer Vercel Cron
 tant qu'une route API dédiée n'existe pas.
 
-Les commits `3c56ccc` (correctif Auth) et `9d60970` (diagnostic) sont sur
-`master`. L'utilisateur indique que GitHub est connecté à Vercel, mais le site
-servait encore l'ancien bundle après ces pushs. Vérifiez dans **Settings > Git**
+Les commits `3c56ccc`, `9d60970`, `67fc85a` et `e0029b0` sont sur `master`.
+La capture du 2026-12-28 montre encore le bouton de connexion sur « Connexion… ».
+Le domaine de déploiement unique de la capture renvoyait 404 lors du contrôle,
+et le domaine stable servait toujours l'ancien bundle. Un suivi réduit le délai
+Auth à 10 secondes, mais ne résout pas la configuration distante et ne sera
+effectif qu'une fois déployé. Vérifiez dans **Settings > Git**
 le dépôt `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche Production
 `master`, puis redéployez le dernier commit et confirmez le bundle publié.
 
@@ -205,7 +208,7 @@ Le projet Supabase est actif (`lwaktmiwkbcsksfpzwrt`). Un contrôle des bundles
 de `https://eagle-freelance.vercel.app` a trouvé les références Supabase
 publiques non résolues dans le build vérifié. Confirmez que les deux variables
 publiques du tableau sont définies pour Production puis redéployez. Les
-formulaires Auth expirent maintenant leurs requêtes après 15 secondes et
+formulaires Auth expirent maintenant leurs requêtes après 10 secondes et
 affichent une erreur au lieu de rester bloqués sur « Envoi… ».
 
 Les données affichées proviennent uniquement de Supabase. Aucun lead fictif n'est inclus.

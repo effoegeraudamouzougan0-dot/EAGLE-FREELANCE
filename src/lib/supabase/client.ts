@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-const requestTimeoutMs = 15_000;
+const requestTimeoutMs = 10_000;
 
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   const controller = new AbortController();

@@ -14,10 +14,11 @@ source connecté est
 `master`). Un déploiement Vercel a été observé en état Ready, mais l'authentification
 Supabase et l'envoi d'e-mails restent à valider en production.
 L'utilisateur confirme que GitHub est connecté à Vercel. Les commits `3c56ccc`
-(correctif Auth) et `9d60970` (diagnostic) sont bien sur `origin/master`.
-Toutefois, après ces pushs, le bundle public Vercel sert toujours l'ancien
-code et GitHub n'indique aucun déploiement pour ces commits : l'autodéploiement
-n'est donc pas effectif/confirmé pour la source ou la branche sélectionnée.
+(correctif Auth), `9d60970` (diagnostic), `67fc85a` (statut du déploiement) et
+`e0029b0` (noms de variables) sont sur `origin/master`. Toutefois, après ces
+pushs, le bundle public Vercel sert toujours l'ancien code et GitHub n'indique
+aucun déploiement pour ces commits : l'autodéploiement n'est donc pas
+effectif/confirmé pour la source ou la branche sélectionnée.
 Dans Vercel **Settings > Git**, vérifier le dépôt exact
 `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche de production
 `master`, puis redéployer le commit le plus récent et vérifier le nouveau hash
@@ -320,7 +321,7 @@ Pour que l'authentification Supabase fonctionne sur le domaine Vercel :
 
 Les formulaires de connexion, inscription, renvoi de confirmation et récupération
 du mot de passe annulent désormais leurs requêtes navigateur vers Supabase après
-15 secondes et affichent une erreur au lieu de rester indéfiniment sur « Envoi… ».
+10 secondes et affichent une erreur au lieu de rester indéfiniment sur « Envoi… ».
 
 Les autres intégrations utilisent `SUPABASE_SERVICE_ROLE_KEY`,
 `APP_URL`/`NEXT_PUBLIC_APP_URL`, `RESEND_API_KEY` + `RESEND_FROM`,
