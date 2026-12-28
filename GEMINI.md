@@ -7,12 +7,23 @@ permet de configurer son activité et ses offres, de rechercher des entreprises
 locales à partir de données réelles, de préparer des propositions commerciales,
 puis de suivre les prospects, contrats et acomptes dans un espace privé.
 
-Site Vercel observé en ligne : <https://eagle-freelance.vercel.app>.
-L'URL Netlify précédente est <https://eagle-freelance.netlify.app>. Le dépôt
+Site Vercel correspondant à la capture la plus récente :
+<https://eagle-saas.vercel.app>. L'ancien projet Vercel
+<https://eagle-freelance.vercel.app> et le site Netlify
+<https://eagle-freelance.netlify.app> existent séparément.
+Le dépôt
 source connecté est
 `https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE` (branche
 `master`). Un déploiement Vercel a été observé en état Ready, mais l'authentification
 Supabase et l'envoi d'e-mails restent à valider en production.
+La capture du 2026-12-28 17:20 montre le domaine de déploiement
+`eagle-saas-ehd5ak7af-...vercel.app` et l'erreur « Les variables publiques
+Supabase sont absentes du build Vercel ». Le domaine stable
+`https://eagle-saas.vercel.app` répond aussi, mais son bundle ne contient pas la
+référence du projet Supabase. Ajouter les variables au **projet Vercel
+eagle-saas**, pas au projet `eagle-freelance`, au scope Production, puis créer
+un nouveau build après sauvegarde. Vérifier aussi Preview si l'URL utilisée
+est une Preview.
 L'utilisateur confirme que GitHub est connecté à Vercel. Les commits `3c56ccc`
 (correctif Auth), `9d60970` (diagnostic), `67fc85a` (statut du déploiement),
 `e0029b0` (noms de variables) et `0b7453e` (délai Auth 10 secondes) sont sur
@@ -129,9 +140,9 @@ Pour la production, configurer dans Supabase :
 
 - Authentication > Providers > Email : activé, confirmation d’adresse activée.
 - Authentication > URL Configuration : définir
-  `https://eagle-freelance.vercel.app` comme Site URL. Ajouter aux Redirect
-  URLs `https://eagle-freelance.vercel.app/auth/callback` et
-  `https://eagle-freelance.vercel.app/auth/callback?next=%2Freset-password`.
+  `https://eagle-saas.vercel.app` comme Site URL. Ajouter aux Redirect
+  URLs `https://eagle-saas.vercel.app/auth/callback` et
+  `https://eagle-saas.vercel.app/auth/callback?next=%2Freset-password`.
   Garder les URL Netlify aussi longtemps que l'ancien site reste utilisé.
 - Authentication > SMTP Settings : SMTP transactionnel configuré avec un
   expéditeur dont le domaine est vérifié. Les messages sont envoyés à l’adresse
@@ -279,10 +290,13 @@ npx eslint --no-cache src
 npm run build
 ```
 
-Le projet Vercel `eagle-freelance` est déjà créé et le domaine stable
-<https://eagle-freelance.vercel.app> répond. Pour les tests Auth, utiliser ce
-domaine stable, pas l'URL de déploiement unique affichée dans la barre du
-navigateur, qui peut ne pas être autorisée par Supabase. Le dépôt source est
+Le projet Vercel à configurer pour la capture la plus récente est `eagle-saas`,
+avec le domaine stable <https://eagle-saas.vercel.app>. L'ancien projet
+`eagle-freelance` est distinct. Configurer les variables sur le même projet
+Vercel que le domaine utilisé ; Vercel ne partage pas automatiquement les
+variables entre projets. Pour les tests Auth, utiliser le domaine stable, pas
+l'URL de déploiement unique affichée dans la barre du navigateur, qui peut ne
+pas être autorisée par Supabase. Le dépôt source est
 `https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE`, branche
 `master`. Vérifier les variables, redéployer, puis mettre à jour les URL Auth
 Supabase comme décrit ci-dessous. Le déploiement Ready confirme le build, pas
@@ -297,8 +311,8 @@ nécessaire, redéployer manuellement le dernier commit depuis **Deployments**.
 Vérifier le commit source affiché et le bundle du site avant d'annoncer que le
 correctif est publié.
 
-Pour le projet déjà créé, le panneau des variables est
-<https://vercel.com/amouzougangerau284-9305/eagle-freelance/settings/environment-variables>.
+Pour le projet `eagle-saas`, le panneau des variables est
+<https://vercel.com/amouzougangerau284-9305/eagle-saas/settings/environment-variables>.
 Si l'assistant n'a pas accès à la session Vercel, l'utilisateur doit ouvrir ce
 lien dans son navigateur connecté. Définir les clés au minimum pour le scope
 **Production**, sauvegarder, puis redéployer le dernier commit.
@@ -311,13 +325,15 @@ Pour que l'authentification Supabase fonctionne sur le domaine Vercel :
    projet. Un contrôle des bundles JavaScript de production a trouvé les
    références de variables Supabase non remplacées au build : les deux clés
    publiques n'étaient donc pas injectées dans le déploiement contrôlé.
+   Cette capture la plus récente concerne `eagle-saas`; des variables saisies
+   dans `eagle-freelance` ne s'appliquent pas à ce projet.
 2. Après avoir sauvegardé les valeurs, redéployer en production : `NEXT_PUBLIC_*`
    est injecté au build et un déploiement déjà créé ne reçoit pas les nouvelles
    valeurs rétroactivement.
 3. Dans Supabase > Authentication > URL Configuration, définir
-   `https://eagle-freelance.vercel.app` comme Site URL et autoriser les URL
-   `https://eagle-freelance.vercel.app/auth/callback` et
-   `https://eagle-freelance.vercel.app/auth/callback?next=%2Freset-password`.
+   `https://eagle-saas.vercel.app` comme Site URL et autoriser les URL
+   `https://eagle-saas.vercel.app/auth/callback` et
+   `https://eagle-saas.vercel.app/auth/callback?next=%2Freset-password`.
    Garder les Redirect URLs Netlify tant que l'ancien site est utilisé.
 4. Vérifier Authentication > Providers > Email et l'état de confirmation
    d'adresse. Pour recevoir les liens de confirmation de façon fiable,
