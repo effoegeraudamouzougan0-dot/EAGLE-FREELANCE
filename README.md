@@ -150,6 +150,28 @@ encore être validés après configuration des variables et d'Auth Supabase.
 | `GEMINI_API_KEY`, `GROQ_API_KEY` ou `OPENROUTER_API_KEY` | Au moins une clé pour générer les propositions par IA |
 | `RESEND_API_KEY` et `RESEND_FROM` | Nécessaires pour envoyer propositions et contrats par e-mail ; l’expéditeur doit être validé chez Resend |
 
+**Noms exacts obligatoires :** les noms sont sensibles à la casse. Les noms
+vus dans l'écran Vercel (`sb_publishable`, `URL`, `grok_api`, `renvoyer`,
+`chasseur`, `tavily_key`) ne sont pas ceux lus par l'application et ne sont
+pas des alias reconnus. Créez les entrées avec les noms du tableau, en
+réutilisant chaque valeur seulement si elle provient bien du fournisseur prévu :
+
+- Supabase : `NEXT_PUBLIC_SUPABASE_URL` doit être
+  `https://lwaktmiwkbcsksfpzwrt.supabase.co`; `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+  est la clé Publishable de ce projet. Les opérations serveur exigent aussi
+  `SUPABASE_SERVICE_ROLE_KEY`.
+- URL de production : `APP_URL` et `NEXT_PUBLIC_APP_URL` =
+  `https://eagle-freelance.vercel.app`.
+- E-mail : `RESEND_API_KEY` + `RESEND_FROM`; pour le lien de confirmation
+  Supabase, configurer séparément le SMTP dans Supabase Auth. Une clé Resend
+  API n'est pas la configuration SMTP.
+- IA : au moins un vrai `GEMINI_API_KEY`, `GROQ_API_KEY` ou
+  `OPENROUTER_API_KEY`. `grok_api` n'est pas un alias `GROQ_API_KEY` et Grok
+  (xAI) n'est pas l'un des fournisseurs implémentés.
+- Recherche Google facultative : `GOOGLE_PLACES_API_KEY`. `tavily_key` et
+  `chasseur` ne sont pas lus par le code actuel.
+- SasPay : `SASPAY_API_KEY`.
+
 Ne préfixez jamais `SUPABASE_SERVICE_ROLE_KEY` ou `SASPAY_API_KEY` par
 `NEXT_PUBLIC_`. Ne les ajoutez jamais à Git. `netlify.toml` ne règle que
 l'analyse de secrets Netlify ; il n'est pas utilisé par Vercel. La migration

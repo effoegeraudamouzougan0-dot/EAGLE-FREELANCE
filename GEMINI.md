@@ -22,6 +22,14 @@ Dans Vercel **Settings > Git**, vérifier le dépôt exact
 `effoegeraudamouzougan0-dot/EAGLE-FREELANCE` et la branche de production
 `master`, puis redéployer le commit le plus récent et vérifier le nouveau hash
 du bundle avant d'affirmer que le correctif est en production.
+La capture Vercel du 2026-12-28 montre des variables nommées `tavily_key`,
+`renvoyer`, `grok_api`, `chasseur`, `URL` et `sb_publishable`. Ces noms ne
+correspondent pas à ceux lus dans `process.env` par le code : Vercel ne
+transforme pas automatiquement les noms en minuscules ou des alias. L'écran
+masque les valeurs, il ne permet donc pas de déduire avec certitude à quoi
+chaque valeur correspond. Ajouter les variables officielles listées ci-dessous
+avec les valeurs issues du bon fournisseur, puis redéployer en Production.
+Ne supprimer les anciens alias qu'après vérification de leur usage.
 
 ## Fonctionnalités présentes dans le code
 
@@ -255,8 +263,10 @@ npx eslint --no-cache src
 npm run build
 ```
 
-Le projet Vercel `eagle-freelance` est déjà créé et le domaine
-<https://eagle-freelance.vercel.app> répond. Le dépôt source est
+Le projet Vercel `eagle-freelance` est déjà créé et le domaine stable
+<https://eagle-freelance.vercel.app> répond. Pour les tests Auth, utiliser ce
+domaine stable, pas l'URL de déploiement unique affichée dans la barre du
+navigateur, qui peut ne pas être autorisée par Supabase. Le dépôt source est
 `https://github.com/effoegeraudamouzougan0-dot/EAGLE-FREELANCE`, branche
 `master`. Vérifier les variables, redéployer, puis mettre à jour les URL Auth
 Supabase comme décrit ci-dessous. Le déploiement Ready confirme le build, pas
@@ -317,6 +327,16 @@ Les autres intégrations utilisent `SUPABASE_SERVICE_ROLE_KEY`,
 `SASPAY_API_KEY` et au moins une clé IA (`GEMINI_API_KEY`, `GROQ_API_KEY` ou
 `OPENROUTER_API_KEY`). `GOOGLE_PLACES_API_KEY` est facultative, avec OSM comme
 solution de repli. Ne jamais coller les valeurs secrètes dans le chat.
+Dans l'écran Vercel, `sb_publishable` doit être recréée/saisie comme
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` et `URL` ne remplace aucune variable
+spécifique sans vérifier sa valeur : ajouter explicitement `NEXT_PUBLIC_SUPABASE_URL`,
+`APP_URL` et `NEXT_PUBLIC_APP_URL`. `grok_api` n'est pas nécessairement une clé
+Groq : le code ne prend en charge que Gemini, Groq et OpenRouter. `tavily_key`,
+`renvoyer` et `chasseur` ne sont pas lus par le code actuel; ils ne remplacent
+respectivement pas automatiquement Google Places, Resend ou une autre API.
+Utiliser exactement `GOOGLE_PLACES_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM`,
+et une clé fournisseur IA compatible. Le SMTP d'auth Supabase est séparé de
+`RESEND_API_KEY` et se configure dans Supabase > Authentication > SMTP Settings.
 
 Ne jamais affirmer qu’un déploiement a réussi avant d’avoir vérifié le résultat
 chez l'hébergeur concerné, ni affirmer qu’un fournisseur est opérationnel sans
