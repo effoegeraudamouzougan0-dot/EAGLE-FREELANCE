@@ -205,7 +205,7 @@ export function SettingsForm({
               defaultValue={preferences.detectionHour}
             />
             <span className="settings-hint">
-              Le lancement automatique nécessite une tâche planifiée configurée séparément sur Netlify.
+              Le lancement automatique nécessite une tâche planifiée configurée séparément.
             </span>
           </label>
         </div>

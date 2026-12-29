@@ -71,7 +71,7 @@ export async function generateText(prompt: string) {
       max_tokens: 1000,
     };
   } else {
-    throw new Error("Configurez GEMINI_API_KEY, GROQ_API_KEY ou OPENROUTER_API_KEY dans Netlify.");
+    throw new Error("Configurez GEMINI_API_KEY, GROQ_API_KEY ou OPENROUTER_API_KEY dans les variables Vercel.");
   }
 
   const response = await fetch(url, {
@@ -84,10 +84,14 @@ export async function generateText(prompt: string) {
   if (!response.ok) {
     throw new Error(
       response.status === 401 || response.status === 403
-        ? "La clé du fournisseur d’IA configuré est refusée."
+        ? "La clé IA est refusée ou le service n’est pas activé pour ce projet."
+        : response.status === 402
+          ? "Le compte du fournisseur d’IA nécessite un moyen de paiement ou un crédit."
         : response.status === 429
-          ? "Le fournisseur d’IA limite temporairement les demandes."
-          : "Le fournisseur d’IA n’a pas pu générer ce contenu.",
+          ? "Le fournisseur d’IA limite les demandes ou le quota disponible est épuisé."
+          : response.status === 400 || response.status === 404
+            ? "Le modèle ou la requête IA est refusé. Vérifiez le fournisseur et le modèle configurés."
+            : `Le fournisseur d’IA a échoué (HTTP ${response.status}).`,
     );
   }
   const payload: unknown = await response.json();

@@ -180,7 +180,12 @@ l'analyse de secrets Netlify ; il n'est pas utilisé par Vercel. La migration
 Supabase avant de tester un paiement.
 
 La détection de prospects et les brouillons de propositions nécessitent une
-session Supabase. Les envois e-mail utilisent Resend uniquement après une action
+session Supabase. Un prospect peut aussi être ajouté manuellement depuis
+`/prospects` si la détection n'a pas encore rapporté de résultat ; il peut alors
+être sélectionné pour créer un contrat. AI Studio nécessite au moins un contrat
+et une clé IA valide avec un quota disponible. L'indicateur d'intégration dans
+Paramètres vérifie la présence d'une clé serveur, pas sa validité auprès du
+fournisseur. Les envois e-mail utilisent Resend uniquement après une action
 manuelle de l’utilisateur ; WhatsApp n’est pas envoyé automatiquement. Le
 gestionnaire permet de créer un brouillon de contrat, puis de l’envoyer au client
 et de suivre son acceptation, l’acompte puis le solde via SasPay. AI Studio

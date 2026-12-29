@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Copy, FilePlus2, Mail } from "lucide-react";
 
@@ -159,7 +160,10 @@ export function ContractsManager({
           <h2 id="create-contract-title">Créer un contrat</h2>
         </div>
         {leads.length === 0 ? (
-          <p>Ajoutez d’abord un prospect avant de créer un contrat.</p>
+          <p>
+            Ajoutez d’abord un prospect depuis{" "}
+            <Link href="/prospects">la page Prospects</Link> avant de créer un contrat.
+          </p>
         ) : (
           <form className="contract-create-form" onSubmit={createContract}>
             <label>

@@ -2092,6 +2092,12 @@ p {
   cursor: pointer;
 }
 
+.prospects-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .prospects-detect-button:disabled,
 .prospect-detail-actions button:disabled {
   cursor: wait;

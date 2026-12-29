@@ -176,7 +176,7 @@ export default async function SettingsPage() {
                         className={`integration-status ${configured ? "integration-configured" : ""}`}
                       >
                         <span className="status-dot" aria-hidden="true" />
-                        {configured ? "Configurée" : "Clé manquante"}
+                        {configured ? "Clé présente" : "Clé manquante"}
                       </span>
                       {!configured && (
                         <span className="integration-key-names">
@@ -191,8 +191,13 @@ export default async function SettingsPage() {
                 ))}
               </div>
               <p className="settings-hint">
+                Cet état vérifie la présence des variables ; la validité de la clé,
+                les autorisations du fournisseur et le quota sont vérifiés lors de
+                l’appel du service.
+              </p>
+              <p className="settings-hint">
                 Ajoutez les clés nécessaires dans <code>.env.local</code> en
-                local et dans les variables d’environnement Netlify en production.
+                local et dans les variables d’environnement Vercel en production.
               </p>
             </section>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Copy, Download, Sparkles } from "lucide-react";
 
@@ -159,7 +160,9 @@ export function StudioWorkspace({
           <h2>Créer un livrable écrit avec l’IA</h2>
         </div>
         {contracts.length === 0 ? (
-          <p>Créez d’abord un contrat pour associer le contenu à un client.</p>
+          <p>
+            Créez d’abord un <Link href="/contrats">contrat</Link> pour associer le contenu à un client.
+          </p>
         ) : (
           <form className="studio-create-form" onSubmit={generate}>
             <label>
@@ -205,7 +208,9 @@ export function StudioWorkspace({
           <h2>Charger un fichier à livrer</h2>
         </div>
         {contracts.length === 0 ? (
-          <p>Créez d’abord un contrat pour associer un fichier au client.</p>
+          <p>
+            Créez d’abord un <Link href="/contrats">contrat</Link> pour associer un fichier au client.
+          </p>
         ) : (
           <form className="studio-create-form" onSubmit={uploadFile}>
             <label>

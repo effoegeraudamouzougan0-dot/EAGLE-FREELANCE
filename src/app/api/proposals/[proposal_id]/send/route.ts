@@ -37,7 +37,7 @@ export async function POST(
   const sender = process.env.RESEND_FROM;
   if (!apiKey || !sender) {
     return NextResponse.json(
-      { error: "Configurez RESEND_API_KEY et RESEND_FROM dans les variables Netlify." },
+      { error: "Configurez RESEND_API_KEY et RESEND_FROM dans les variables Vercel." },
       { status: 503 },
     );
   }

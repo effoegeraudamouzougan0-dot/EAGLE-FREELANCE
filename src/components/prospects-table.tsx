@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   Eye,
@@ -12,6 +12,7 @@ import {
   MessageCircle,
   Search,
   Sparkles,
+  UserPlus,
   UsersRound,
   X,
 } from "lucide-react";
@@ -93,6 +94,9 @@ export function ProspectsTable({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
   const [detectionMessage, setDetectionMessage] = useState("");
+  const [isAddingLead, setIsAddingLead] = useState(false);
+  const [isSavingLead, setIsSavingLead] = useState(false);
+  const [manualLeadMessage, setManualLeadMessage] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingChannel, setGeneratingChannel] = useState<"whatsapp" | "email" | null>(null);
   const [proposalMessage, setProposalMessage] = useState("");
@@ -102,6 +106,49 @@ export function ProspectsTable({
     () => leads.find((lead) => lead.id === selected) ?? null,
     [leads, selected],
   );
+
+  async function addManualLead(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setIsSavingLead(true);
+    setManualLeadMessage("");
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          category: data.get("category"),
+          city: data.get("city"),
+          phone: data.get("phone"),
+          website: data.get("website"),
+          estimatedBudget: Number(data.get("estimatedBudget") || 0),
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        setManualLeadMessage(
+          result && typeof result === "object" && "error" in result && typeof result.error === "string"
+            ? result.error
+            : "Le prospect n’a pas pu être enregistré.",
+        );
+        return;
+      }
+      const warning =
+        result && typeof result === "object" && "warning" in result && typeof result.warning === "string"
+          ? ` ${result.warning}`
+          : "";
+      setManualLeadMessage(`Prospect ajouté. Vous pouvez maintenant créer son contrat.${warning}`);
+      form.reset();
+      setIsAddingLead(false);
+      router.refresh();
+    } catch {
+      setManualLeadMessage("Impossible de joindre le serveur. Le prospect n’a pas été ajouté.");
+    } finally {
+      setIsSavingLead(false);
+    }
+  }
 
   async function runDetection() {
     setIsDetecting(true);
@@ -237,17 +284,68 @@ export function ProspectsTable({
           <h1>Prospects</h1>
           <p>Les entreprises enregistrées dans votre espace Supabase.</p>
         </div>
-        <button
-          className="prospects-detect-button"
-          disabled={isDetecting}
-          onClick={runDetection}
-          type="button"
-        >
-          <Sparkles size={16} aria-hidden="true" />
-          {isDetecting ? "Détection en cours…" : "Lancer une détection"}
-        </button>
+        <div className="prospects-heading-actions">
+          <button
+            className="prospects-detect-button"
+            onClick={() => {
+              setManualLeadMessage("");
+              setIsAddingLead(!isAddingLead);
+            }}
+            type="button"
+          >
+            <UserPlus size={16} aria-hidden="true" />
+            {isAddingLead ? "Fermer le formulaire" : "Ajouter un prospect"}
+          </button>
+          <button
+            className="prospects-detect-button"
+            disabled={isDetecting}
+            onClick={runDetection}
+            type="button"
+          >
+            <Sparkles size={16} aria-hidden="true" />
+            {isDetecting ? "Détection en cours…" : "Lancer une détection"}
+          </button>
+        </div>
       </section>
       {detectionMessage && <p className="prospects-action-message" role="status">{detectionMessage}</p>}
+      {manualLeadMessage && <p className="prospects-action-message" role="status">{manualLeadMessage}</p>}
+      {isAddingLead && (
+        <section className="contract-create-card" aria-labelledby="manual-lead-title">
+          <div>
+            <p className="eyebrow">AJOUT DIRECT</p>
+            <h2 id="manual-lead-title">Ajouter un prospect</h2>
+          </div>
+          <form className="contract-create-form" onSubmit={addManualLead}>
+            <label>
+              Nom de l’entreprise ou du client
+              <input name="name" required minLength={2} maxLength={160} />
+            </label>
+            <label>
+              Catégorie
+              <input name="category" maxLength={100} placeholder="Ex. Restaurant" />
+            </label>
+            <label>
+              Ville
+              <input name="city" maxLength={100} placeholder="Ex. Cotonou" />
+            </label>
+            <label>
+              Téléphone
+              <input name="phone" type="tel" maxLength={30} />
+            </label>
+            <label className="contract-field-wide">
+              Site web
+              <input name="website" type="url" maxLength={500} placeholder="https://…" />
+            </label>
+            <label>
+              Budget estimé (FCFA)
+              <input name="estimatedBudget" type="number" min={0} max={100000000} step={1} defaultValue={0} />
+            </label>
+            <button type="submit" disabled={isSavingLead}>
+              {isSavingLead ? "Enregistrement…" : "Enregistrer le prospect"}
+            </button>
+          </form>
+        </section>
+      )}
 
       <section className="prospects-toolbar" aria-label="Filtres des prospects">
         <form className="prospects-filter-form" method="get">

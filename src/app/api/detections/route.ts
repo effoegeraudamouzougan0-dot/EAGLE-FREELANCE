@@ -179,7 +179,7 @@ async function fetchOpenStreetMap(
   const geocodeResponse = await fetch(
     `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=bj&q=${encodeURIComponent(query)}`,
     {
-      headers: { "User-Agent": "LeadPilotAI/1.0 (https://eagle-freelance.netlify.app)" },
+      headers: { "User-Agent": "LeadPilotAI/1.0 (https://eagle-saas.vercel.app)" },
       cache: "no-store",
       signal: AbortSignal.timeout(12_000),
     },
@@ -202,7 +202,7 @@ async function fetchOpenStreetMap(
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-      "User-Agent": "LeadPilotAI/1.0 (https://eagle-freelance.netlify.app)",
+      "User-Agent": "LeadPilotAI/1.0 (https://eagle-saas.vercel.app)",
     },
     body: new URLSearchParams({ data: overpassQuery }),
     cache: "no-store",

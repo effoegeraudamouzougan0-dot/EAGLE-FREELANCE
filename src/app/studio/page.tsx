@@ -42,7 +42,10 @@ export default async function StudioPage() {
     description: item.description ?? "",
     kind: item.kind,
     status: item.status,
-    delivery_url: new URL(`/livraison/${item.delivery_token}`, process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://eagle-freelance.netlify.app").toString(),
+    delivery_url: new URL(
+      `/livraison/${item.delivery_token}`,
+      process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://eagle-saas.vercel.app",
+    ).toString(),
     created_at: item.created_at,
   }));
 

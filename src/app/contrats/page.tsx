@@ -30,7 +30,7 @@ export default async function ContractsPage() {
   const publicBaseUrl =
     process.env.APP_URL ??
     process.env.NEXT_PUBLIC_APP_URL ??
-    "https://eagle-freelance.netlify.app";
+    "https://eagle-saas.vercel.app";
   const contracts: ContractItem[] = (contractRows ?? []).map((contract) => ({
     ...contract,
     public_url: new URL(`/contrat/${contract.public_token}`, publicBaseUrl).toString(),
